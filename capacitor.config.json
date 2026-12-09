@@ -1,0 +1,9 @@
+{
+  "appId": "com.freecharts.app",
+  "appName": "FreeCharts",
+  "webDir": "www",
+  "backgroundColor": "#131722",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

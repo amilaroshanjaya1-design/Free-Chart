@@ -23,6 +23,8 @@ jobs:
           fi
           grep -q "com.google.gms:google-services" android/build.gradle || sed -i "s#classpath 'com.android.tools.build:gradle:\([^']*\)'#&\n        classpath 'com.google.gms:google-services:4.4.2'#" android/build.gradle
           grep -q "com.google.gms.google-services" android/app/build.gradle || echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
+          printf '\next { rgcfaIncludeGoogle = true }\n' >> android/variables.gradle
+          printf "\ndependencies { implementation 'com.google.android.gms:play-services-auth:21.2.0' }\n" >> android/app/build.gradle
           sed -i 's#<style name="\([^"]*\)"\([^>]*\)>#&\n<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' android/app/src/main/res/values/styles.xml
           cat > android/app/src/main/java/com/freecharts/app/MainActivity.java <<'JAVA'
           package com.freecharts.app;

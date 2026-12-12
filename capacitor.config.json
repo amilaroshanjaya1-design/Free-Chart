@@ -4,6 +4,7 @@
   "webDir": "www",
   "backgroundColor": "#131722",
   "plugins": {
-    "CapacitorHttp": { "enabled": true }
+    "CapacitorHttp": { "enabled": true },
+    "FirebaseAuthentication": { "providers": ["google.com"] }
   }
 }

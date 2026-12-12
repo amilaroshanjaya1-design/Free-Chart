@@ -1,6 +1,6 @@
 {
   "name": "freecharts-app",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "copylib": "node -e \"require('fs').copyFileSync('node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js','www/lightweight-charts.js')\"",
@@ -8,9 +8,11 @@
     "sync": "npm run copylib && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^6.3.0",
     "@capacitor/android": "^6.1.2",
     "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2",
+    "firebase": "^10.14.0",
     "lightweight-charts": "4.2.0"
   }
 }

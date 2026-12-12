@@ -21,7 +21,39 @@ jobs:
             PID=$(python3 -c "import json;print(json.load(open('google-services.json'))['project_info']['project_id'])")
             sed -i "s/__FB_PROJECT__/$PID/" www/index.html
           fi
+          grep -q "com.google.gms:google-services" android/build.gradle || sed -i "s#classpath 'com.android.tools.build:gradle:\([^']*\)'#&\n        classpath 'com.google.gms:google-services:4.4.2'#" android/build.gradle
+          grep -q "com.google.gms.google-services" android/app/build.gradle || echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
           sed -i 's#<style name="\([^"]*\)"\([^>]*\)>#&\n<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' android/app/src/main/res/values/styles.xml
+          cat > android/app/src/main/java/com/freecharts/app/MainActivity.java <<'JAVA'
+          package com.freecharts.app;
+
+          import android.os.Bundle;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import com.getcapacitor.BridgeActivity;
+          import java.io.PrintWriter;
+          import java.io.StringWriter;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              try {
+                super.onCreate(savedInstanceState);
+              } catch (Throwable t) {
+                StringWriter w = new StringWriter();
+                t.printStackTrace(new PrintWriter(w));
+                TextView tv = new TextView(this);
+                tv.setText("FreeCharts startup error - send a screenshot:\n\n" + w);
+                tv.setTextSize(11);
+                tv.setTextIsSelectable(true);
+                tv.setPadding(24, 80, 24, 24);
+                ScrollView sv = new ScrollView(this);
+                sv.addView(tv);
+                setContentView(sv);
+              }
+            }
+          }
+          JAVA
       - run: npx cap sync android
       - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FreeCharts</title>
 <script src="lightweight-charts.js"></script>
 <style>
@@ -1027,6 +1027,7 @@ function openCP(an,acc,chg){
   function sync(){const h=acc.get(),pct=Math.round(acc.ga()*100);sw.forEach(b=>b.classList.toggle('on',b.dataset.c===h));
     rng.style.background=`linear-gradient(90deg,transparent,${h}),repeating-conic-gradient(#808080 0 25%,#c8c8c8 0 50%) 0 0/8px 8px`;
     if(document.activeElement!==rng)rng.value=pct;if(document.activeElement!==num)num.value=pct}
+  if(acc.na){ol.style.display=row.style.display='none'}
   document.body.append(el);sync();
   const r=an.getBoundingClientRect(),w=el.offsetWidth,hh=el.offsetHeight;let x=Math.min(Math.max(6,r.left),innerWidth-w-6),y=r.bottom+6;if(y+hh>innerHeight-6)y=Math.max(6,r.top-hh-6);
   el.style.left=x+'px';el.style.top=y+'px';document.addEventListener('pointerdown',cpOut,true)}
@@ -1391,7 +1392,9 @@ function openChartSettings(tab){
   const mk=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e};
   const chk=(k,on)=>{const i=mk('input');i.type='checkbox';i.checked=!!gv(k);i.onchange=()=>{sv(k,i.checked);if(on)on(i.checked);ch(true)};return i};
   const sel=(s)=>{const e=mk('select');s.o.forEach(([v,t])=>e.add(new Option(t,String(v))));e.value=String(gv(s.k));e.onchange=()=>{sv(s.k,s.o.find(x=>String(x[0])===e.value)[0]);ch(true)};return e};
-  const col=k=>{const i=mk('input');i.type='color';i.value=gv(k);i.oninput=()=>{sv(k,i.value);ch(false)};return i};
+  const col=k=>{const b=mk('button','cpb'),i=mk('i');b.type='button';b.title='Colour';b.append(i);
+    const acc={get:()=>cpHex6(gv(k)),set:v=>sv(k,v),ga:()=>1,sa:()=>{},na:true},pt=()=>{i.style.background=acc.get()};pt();
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();openCP(b,acc,()=>{pt();ch(false)})};return b};
   function row(r){
     if(r.h){const h=mk('div','ch');h.textContent=r.h;return h}
     if(r.x){const d=mk('div','cnote'+(r.ind?' ind':''));d.textContent=r.x;return d}
@@ -1408,7 +1411,7 @@ function openChartSettings(tab){
   function rerender(){const st=body.scrollTop;render(curTab);body.scrollTop=st}
   function render(id){curTab=id;[...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));body.innerHTML='';SPEC[id][2].forEach(r=>body.append(row(r)))}
   Object.keys(SPEC).forEach(id=>{const b=mk('button');b.dataset.id=id;b.innerHTML=`<span>${SPEC[id][1]}</span>${SPEC[id][0]}`;b.onclick=()=>{render(id);body.scrollTop=0};nav.append(b)});
-  const close=()=>{document.querySelectorAll('.tplm').forEach(m=>m.remove());ov.remove()};
+  const close=()=>{cpClose();document.querySelectorAll('.tplm').forEach(m=>m.remove());ov.remove()};
   ov.querySelector('.x').onclick=ov.querySelector('.cn').onclick=()=>{S=mergeS(SDEF(),JSON.parse(snap));applyAll();close()};
   ov.querySelector('.ok').onclick=()=>{saveS();close()};
   const tpl=()=>{try{return JSON.parse(localStorage.getItem('fctpl1')||'{}')}catch(e){return{}}},saveT=t=>{try{localStorage.setItem('fctpl1',JSON.stringify(t))}catch(e){}};
@@ -2016,5 +2019,158 @@ function openIndDlg(tab0,editId){
 })();
 visApply();applyAll();
 setTool('cur');load();
+</script>
+<style>
+:root{--tbh:54px}
+@media (max-height:520px){:root{--tbh:38px}#tabbar span{display:none}}
+body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+#tabbar{flex:none;position:relative;z-index:60;display:flex;height:calc(var(--tbh) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#000;border-top:1px solid var(--line)}
+body.full #tabbar{display:none}
+#tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;color:var(--mut);font-size:10px;border-radius:0;padding:0}
+#tabbar button.on{background:none;color:#fff;border:0}
+#tabbar .ic{display:flex;padding:3px 18px;border-radius:14px}
+#tabbar button.on .ic{background:#1b2a4a}
+#tabbar svg{width:22px;height:22px}
+.pnl{position:fixed;left:0;right:0;top:0;bottom:calc(var(--tbh) + env(safe-area-inset-bottom,0px));z-index:30;background:var(--bg);overflow-y:auto;display:none;padding:calc(env(safe-area-inset-top,0px) + 10px) calc(14px + env(safe-area-inset-right,0px)) 24px calc(14px + env(safe-area-inset-left,0px))}
+.pnl.show{display:block}
+.pnl h2{margin:4px 0 12px;font-size:20px}
+#wlQ{width:100%;height:36px;padding:0 10px;font-size:14px;margin-bottom:8px}
+.wlh{font-size:11px;letter-spacing:.06em;color:var(--mut);margin:14px 0 4px}
+.wlr{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.wlr.cur{background:#1b2a4a55}
+.wlr b{flex:1;font-size:15px;font-weight:600}
+.wlr small{color:var(--mut);font-size:11px}
+.wlr i{font-style:normal;font-size:20px;color:var(--mut);padding:0 4px}
+.wlr i.on{color:#f5c518}
+.acc{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:14px;padding:14px;margin-bottom:12px}
+.acc .av{width:46px;height:46px;border-radius:50%;background:#2962ff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;overflow:hidden;flex:none}
+.acc .av img{width:100%;height:100%;object-fit:cover}
+.acc .nm{font-size:15px;font-weight:600}.acc .em{font-size:12px;color:var(--mut);word-break:break-all}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:14px 10px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:15px;text-align:left}
+.mrow.red{color:#f23645}
+.gbtn{width:100%;padding:13px;border-radius:12px;border:0;background:#fff;color:#222;font-size:15px;font-weight:600}
+.note{font-size:12px;color:var(--mut);margin:8px 2px;line-height:1.5}
+.tdc .tdb .tdp{background:#2962ff;border:1px solid #2962ff;color:#fff}
+</style>
+<div id="p_wl" class="pnl"><h2>Watchlist</h2><input type="text" id="wlQ" placeholder="Search symbol"><div id="wlBody"></div></div>
+<div id="p_menu" class="pnl"><div id="menuBody"></div></div>
+<div id="tabbar">
+  <button data-t="wl"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span>Watchlist</span></button>
+  <button data-t="chart" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg></span><span>Chart</span></button>
+  <button data-t="menu"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Menu</span></button>
+</div>
+<script>
+(function(){
+const FB_PROJECT='__FB_PROJECT__';
+const $$=id=>document.getElementById(id),LS=localStorage;
+const rawSet=Storage.prototype.setItem;
+let RESTORING=false,U=null,tm=null,pending=false;
+const synced=k=>/^fc/.test(k)&&!/^fcsync/.test(k);
+const cloudOK=()=>!FB_PROJECT.startsWith('__');
+let _P;const P=()=>{if(_P)return _P;const C=window.Capacitor;if(!C||!(C.isNativePlatform&&C.isNativePlatform()))return null;_P=(C.Plugins&&C.Plugins.FirebaseAuthentication)||(C.registerPlugin&&C.registerPlugin('FirebaseAuthentication'));return _P};
+const say=m=>{try{toast(m)}catch(e){alert(m)}};
+/* ---------- tabs ---------- */
+function showTab(t){
+  $$('p_wl').classList.toggle('show',t==='wl');$$('p_menu').classList.toggle('show',t==='menu');
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='wl')buildWL();if(t==='menu')buildMenu();
+  if(t==='chart')setTimeout(()=>window.dispatchEvent(new Event('resize')),60);
+}
+document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+/* ---------- watchlist ---------- */
+let WLP=[];try{WLP=JSON.parse(LS.getItem('fcwl1')||'[]')}catch(e){}
+const saveWL=()=>{try{LS.setItem('fcwl1',JSON.stringify(WLP))}catch(e){}};
+const symList=()=>{const o=[];[...$$('sym').children].forEach(g=>[...g.children].forEach(x=>o.push({v:x.value,t:x.textContent,g:g.label})));return o};
+function pickSym(v){const s=$$('sym');s.value=v;if(typeof s.onchange==='function')s.onchange({target:s});try{if(typeof fbUpd==='function')fbUpd()}catch(e){}showTab('chart')}
+function buildWL(){
+  const box=$$('wlBody'),q=$$('wlQ').value.trim().toLowerCase(),cur=$$('sym').value;
+  const all=symList().filter(x=>!q||x.t.toLowerCase().includes(q)||x.g.toLowerCase().includes(q));
+  box.innerHTML='';
+  const sec=(title,arr,cap)=>{if(!arr.length)return;const h=document.createElement('div');h.className='wlh';h.textContent=title;box.append(h);
+    arr.slice(0,cap).forEach(x=>{const r=document.createElement('div');r.className='wlr'+(x.v===cur?' cur':'');
+      const b=document.createElement('b');b.textContent=x.t;const s=document.createElement('small');s.textContent=x.g;
+      const st=document.createElement('i');const on=WLP.includes(x.v);st.className=on?'on':'';st.textContent=on?'★':'☆';
+      st.onclick=e=>{e.stopPropagation();WLP=on?WLP.filter(v=>v!==x.v):[...WLP,x.v];saveWL();buildWL()};
+      r.onclick=()=>pickSym(x.v);r.append(b,s,st);box.append(r)});
+    if(arr.length>cap){const n=document.createElement('div');n.className='note';n.textContent='Showing '+cap+' of '+arr.length+' - use search to find more';box.append(n)}};
+  sec('MY LIST',all.filter(x=>WLP.includes(x.v)),500);
+  sec('ALL SYMBOLS',all.filter(x=>!WLP.includes(x.v)),400);
+  if(!all.length)box.innerHTML='<div class="note">No symbols found</div>';
+}
+$$('wlQ').oninput=buildWL;
+/* ---------- dialog ---------- */
+function ask(title,msg,yes,no){return new Promise(res=>{const o=document.createElement('div');o.className='tdo';
+  o.innerHTML='<div class="tdc"><h3></h3><p></p><div class="tdb"><button class="tdp"></button><button class="tdn"></button></div></div>';
+  o.querySelector('h3').textContent=title;o.querySelector('p').textContent=msg;
+  o.querySelector('.tdp').textContent=yes;o.querySelector('.tdn').textContent=no;
+  const c=v=>{o.remove();res(v)};o.querySelector('.tdp').onclick=()=>c(true);o.querySelector('.tdn').onclick=()=>c(false);document.body.append(o)})}
+/* ---------- cloud (Firebase Auth + Firestore REST) ---------- */
+const snap=()=>{const o={};for(let i=0;i<LS.length;i++){const k=LS.key(i);if(synced(k))o[k]=LS.getItem(k)}return o};
+async function idTok(force){const r=await P().getIdToken({forceRefresh:!!force});return r.token}
+async function fs(method,body){
+  const url='https://firestore.googleapis.com/v1/projects/'+FB_PROJECT+'/databases/(default)/documents/users/'+U.uid+(method==='PATCH'?'?updateMask.fieldPaths=data&updateMask.fieldPaths=updated':'');
+  let r;for(let a=0;a<2;a++){r=await fetch(url,{method,headers:{'Authorization':'Bearer '+await idTok(a>0),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status!==401)break}
+  return r}
+async function push(){
+  if(!U)return false;pending=false;const data=JSON.stringify(snap());
+  if(data.length>900000){say('Data too large to back up ('+Math.round(data.length/1024)+' KB)');return false}
+  try{const now=Date.now(),r=await fs('PATCH',{fields:{data:{stringValue:data},updated:{integerValue:String(now)}}});
+    if(r.ok){rawSet.call(LS,'fcsyncts',String(now));return true}
+    say(r.status===403?'Backup blocked - check Firestore rules':'Backup failed ('+r.status+')')}catch(e){say('Backup failed: '+(e&&e.message||e))}
+  return false}
+async function pull(){
+  const r=await fs('GET');if(r.status===404)return null;
+  if(!r.ok)throw new Error(r.status===403?'Firestore rules block access':'HTTP '+r.status);
+  const f=(await r.json()).fields||{};return{data:JSON.parse((f.data&&f.data.stringValue)||'{}'),updated:+((f.updated&&f.updated.integerValue)||0)}}
+function apply(o){RESTORING=true;const del=[];for(let i=0;i<LS.length;i++){const k=LS.key(i);if(synced(k))del.push(k)}
+  del.forEach(k=>LS.removeItem(k));Object.entries(o).forEach(([k,v])=>{if(synced(k))rawSet.call(LS,k,v)});rawSet.call(LS,'fcsyncts',String(Date.now()));location.reload()}
+async function afterLogin(first){
+  let c;try{c=await pull()}catch(e){say('Cloud error: '+(e&&e.message||e));return}
+  if(!c){await push();buildMenu();return}
+  const last=+LS.getItem('fcsyncts')||0;
+  if(first||c.updated>last){
+    const ok=await ask('Cloud backup found','Saved '+new Date(c.updated).toLocaleString()+'. Restore it on this device? This replaces the data on this device.','Restore','Keep this device');
+    if(ok){apply(c.data);return}
+    if(first)await push()}
+  buildMenu()}
+async function signIn(){
+  const p=P();if(!p){say('Google sign-in works in the Android app only');return}
+  try{const r=await p.signInWithGoogle();U=r.user;buildMenu();await afterLogin(true)}catch(e){say('Sign-in failed: '+(e&&(e.message||e.code)||e))}buildMenu()}
+async function signOut(){try{if(U&&LS.getItem('fcsyncauto')!=='0')await push();await P().signOut()}catch(e){}U=null;buildMenu()}
+function sched(){if(!U||RESTORING||LS.getItem('fcsyncauto')==='0')return;pending=true;clearTimeout(tm);tm=setTimeout(()=>push(),6000)}
+Storage.prototype.setItem=function(k,v){if(this===LS&&RESTORING&&synced(k))return;rawSet.call(this,k,v);if(this===LS&&synced(k))sched()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)push()});
+/* ---------- menu ---------- */
+function buildMenu(){
+  const m=$$('menuBody');m.innerHTML='';
+  const row=(t,fn,cls)=>{const b=document.createElement('button');b.className='mrow '+(cls||'');b.textContent=t;b.onclick=fn;m.append(b);return b};
+  const note=t=>{const d=document.createElement('div');d.className='note';d.textContent=t;m.append(d)};
+  const a=document.createElement('div');a.className='acc';
+  if(U){const nm=U.displayName||U.email||'Account';
+    a.innerHTML='<div class="av"></div><div><div class="nm"></div><div class="em"></div></div>';
+    const av=a.querySelector('.av');if(U.photoUrl){const im=document.createElement('img');im.src=U.photoUrl;im.referrerPolicy='no-referrer';av.append(im)}else av.textContent=nm[0].toUpperCase();
+    a.querySelector('.nm').textContent=nm;a.querySelector('.em').textContent=U.email||''}
+  else{a.innerHTML='<div class="av">?</div><div><div class="nm">Not signed in</div><div class="em">Sign in to back up your data</div></div>'}
+  m.append(a);
+  if(!U){
+    if(!cloudOK())note('Cloud sync is not set up in this build.');
+    else{const g=document.createElement('button');g.className='gbtn';g.textContent='Sign in with Google';g.onclick=signIn;m.append(g);
+      note('Your drawings, templates, indicators and settings are backed up to your account and restored when you sign in on another device.')}}
+  else{
+    const ts=+LS.getItem('fcsyncts')||0;note('Last backup: '+(ts?new Date(ts).toLocaleString():'never'));
+    row('Back up now',async()=>{const ok=await push();if(ok)say('Backed up');buildMenu()});
+    row('Restore from cloud',async()=>{try{const c=await pull();if(!c)return say('No backup found');
+      if(await ask('Restore backup?','Saved '+new Date(c.updated).toLocaleString()+'. This replaces the data on this device.','Restore','Cancel'))apply(c.data)}catch(e){say('Cloud error: '+(e&&e.message||e))}});
+    const on=LS.getItem('fcsyncauto')!=='0';
+    row('Auto backup: '+(on?'On':'Off'),()=>{rawSet.call(LS,'fcsyncauto',on?'0':'1');buildMenu()});
+    row('Sign out',signOut,'red')}
+  const h=document.createElement('div');h.className='wlh';h.textContent='APP';m.append(h);
+  row('Chart settings',()=>{showTab('chart');setTimeout(()=>$$('bGear')&&$$('bGear').click(),120)});
+  row('Indicators',()=>{showTab('chart');setTimeout(()=>$$('bInd')&&$$('bInd').click(),120)});
+  note('FreeCharts');
+}
+/* ---------- startup ---------- */
+(async()=>{const p=P();if(!p||!cloudOK())return;try{const r=await p.getCurrentUser();if(r&&r.user){U=r.user;setTimeout(()=>afterLogin(false),1500)}}catch(e){}})();
+})();
 </script>
 </body></html>

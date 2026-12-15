@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FreeCharts</title>
-<script src="lightweight-charts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{--bg:#131722;--panel:#1e222d;--line:#2a2e39;--txt:#d1d4dc;--mut:#787b86;--acc:#2962ff}
 *{box-sizing:border-box}
@@ -391,7 +391,7 @@ async function fetchBars(t,n){
       let got=null;
       for(const P of PN){try{const c=(await page(`&limit=${lim}&${P}=${encodeURIComponent(new Date((out[0].time-1)*1000).toISOString())}`)).filter(b=>b.time<out[0].time);if(c.length){got=c;bqParam=P;break}}catch(e){}}
       if(!got)break;out=got.sort((a,b)=>a.time-b.time).concat(out);say(`Loading ${out.length} / ${n} bars…`)}
-    const seen=new Set();return out.filter(b=>!seen.has(b.time)&&seen.add(b.time))}
+    const seen=new Set();return tdOlder(sym,t,out.filter(b=>!seen.has(b.time)&&seen.add(b.time)),n)}
   if(src==='td'){if(!K.td)throw new Error('add your Twelve Data key (API keys button)');let end='';
     while(out.length<n){const q=Math.min(5000,n-out.length+1);
       const r=await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=${SUP.td[t]}&outputsize=${q}&timezone=UTC&apikey=${K.td}`+(end?`&end_date=${encodeURIComponent(end)}`:''));
@@ -408,6 +408,22 @@ async function fetchBars(t,n){
     const c=j.candles.map(x=>({time:Date.parse(x.time.slice(0,19)+'Z')/1000,open:+x.mid.o,high:+x.mid.h,low:+x.mid.l,close:+x.mid.c,volume:x.volume})).filter(x=>!out.length||x.time<out[0].time);
     if(!c.length)break;out=c.concat(out);say(`Loading ${out.length} / ${n} bars…`);if(j.candles.length<q)break}
   return out}
+// biquote keeps only recent history: put older Twelve Data candles in front of it
+async function tdOlder(s,t,bq,n){
+  if(bq.length>=n)return bq;
+  if(!K.td){say('Add your Twelve Data key (API keys button) to see older history');return bq}
+  const iv=SUP.td[t]?t:Object.keys(SUP.td).filter(k=>TFS[t]%TFS[k]===0).sort((a,b)=>TFS[b]-TFS[a])[0];
+  if(!iv)return bq;
+  const pair=s.slice(0,3)+'/'+s.slice(3),stamp=x=>new Date(x*1000).toISOString().slice(0,19).replace('T',' ');
+  let old=[],edge=bq[0].time;
+  try{for(let i=0;i<4&&bq.length+old.length/(TFS[t]/TFS[iv])<n;i++){
+    const r=await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pair)}&interval=${SUP.td[iv]}&outputsize=5000&timezone=UTC&apikey=${K.td}&end_date=${encodeURIComponent(stamp(edge-1))}`);
+    const j=await r.json();if(!j.values){if(!old.length)say('Twelve Data: '+(j.message||'no older data'));break}
+    const c=j.values.map(x=>({time:Date.parse(x.datetime.length===10?x.datetime+'T00:00:00Z':x.datetime.replace(' ','T')+'Z')/1000,open:+x.open,high:+x.high,low:+x.low,close:+x.close,volume:+(x.volume||0)})).reverse().filter(b=>b.time<edge);
+    if(!c.length)break;old=c.concat(old);edge=c[0].time;if(j.values.length<4999)break}
+  }catch(e){say('Twelve Data: '+(e.message||e))}
+  if(iv!==t)old=agg(old,TFS[t]);
+  return old.filter(b=>b.time<=bq[0].time-TFS[t]).concat(bq).slice(-n)}
 async function hist(){
   const nat=!!SUP[src][tf],dv=Object.keys(SUP[src]).filter(k=>TFS[k]&&TFS[tf]%TFS[k]===0).sort((a,b)=>TFS[b]-TFS[a])[0]||'15m',t=nat?tf:dv,r=nat?1:TFS[tf]/TFS[t];
   const d=await fetchBars(t,BARS*r);return nat?d:agg(d,TFS[tf])}
@@ -710,7 +726,8 @@ const FIB_EXTRA={fib:[.886,1.272,1.414,1.618,2,2.272,2.618,3.618,4.236,3],fibx:[
 const fibLv=t=>{const b=FIB_BASE[t],e=FIB_EXTRA[t].filter(v=>!b.includes(v));
   return [...mkLv(b),...e.map((v,j)=>({v,on:false,c:PAL[(b.length+j)%PAL.length]}))].sort((p,q)=>p.v-q.v)};
 const fibMerge=d=>{if(!d||!d.lv||(d.type!=='fib'&&d.type!=='fibx'))return;
-  fibLv(d.type).forEach(L=>{if(!d.lv.some(x=>Math.abs(x.v-L.v)<1e-9))d.lv.push(L)});d.lv.sort((p,q)=>p.v-q.v)};
+  const F=fibLv(d.type);if(d.lv.length>=F.length)return; // full list: keep the user's / template's levels exactly
+  F.forEach(L=>{if(d.lv.length<F.length&&!d.lv.some(x=>Math.abs(x.v-L.v)<1e-9))d.lv.push({...L,on:false})});d.lv.sort((p,q)=>p.v-q.v)};
 let pc=null,pcTouch=null,pgest=null,hintOff=false;
 const placing=()=>tool!=='cur'&&!FREE.has(tool)&&tool!=='eraser';
 let tool='cur',DR={},cur=null,ck=1,sel=null,drag=null,magnet=false,color='#2962ff',dirtyF=true,lastSig='';
@@ -1950,7 +1967,7 @@ function openIndDlg(tab0,editId){
   function wheelShow(L,i){wh.style.display='block';wh.innerHTML='';for(let k=-3;k<=3;k++){const d=document.createElement('div');d.className='wi'+(k===0?' c':'');d.style.opacity=k===0?1:Math.max(.12,.75-Math.abs(k)*.22);d.textContent=tfLong(L[md(i+k,L.length)]);wh.append(d)}}
   let g=null;
   tfb.addEventListener('pointerdown',e=>{const L=tfList();g={y:e.clientY,L,i0:Math.max(0,L.indexOf(tf)),i:0,open:false,id:e.pointerId};g.i=g.i0;try{tfb.setPointerCapture(e.pointerId)}catch(_){}});
-  tfb.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dy=e.clientY-g.y;if(!g.open&&Math.abs(dy)<3)return;g.open=true;g.i=g.i0+Math.round(-dy/8*(1+Math.min(Math.abs(dy),240)/120)); // very sensitive + speeds up the further you drag
+  tfb.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dy=e.clientY-g.y;if(!g.open&&Math.abs(dy)<3)return;g.open=true;g.i=g.i0+Math.round(-dy/13*(1+Math.min(Math.abs(dy),240)/180)); // sensitive + speeds up the further you drag
     wheelShow(g.L,g.i);e.preventDefault()});
   const gEnd=e=>{if(!g||e.pointerId!==g.id)return;const x=g;g=null;wh.style.display='none';if(!x.open){if(e.type==='pointerup')openTfSheet();return}if(e.type==='pointerup')setTF(x.L[md(x.i,x.L.length)])};
   tfb.addEventListener('pointerup',gEnd);tfb.addEventListener('pointercancel',gEnd);

@@ -12,6 +12,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
       - run: npx cap add android
+      - run: npx --yes @capacitor/assets@3.0.5 generate --android --iconBackgroundColor '#000000' --splashBackgroundColor '#000000'
       - name: Configure Android
         run: |
           sed -i 's/minSdkVersion = 22/minSdkVersion = 23/' android/variables.gradle || true

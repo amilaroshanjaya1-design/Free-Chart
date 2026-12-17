@@ -1228,18 +1228,20 @@ const idxOfTime=t=>{let a=0,b=data.length-1;while(a<b){const m=(a+b)>>1;if(data[
 function captureLeft(){if(!data.length)return;const r=ts.getVisibleLogicalRange();if(!r)return;const n=data.length,i=Math.max(0,Math.min(n-1,Math.round(r.from))),step=(data[n-1].time-data[Math.max(0,n-101)].time)/Math.max(1,Math.min(100,n-1));leftT=data[i].time;leftSec=(r.to-r.from)*step}
 
 // ---------- connection ping / data speed (shown at the right end of the status line title row) ----------
-const NET={ms:null,bps:0,b:0,t:performance.now(),fail:false,tick:0};
-function feedIn(len){NET.b+=len||0}
-function pingURL(){return BH[src]?BH[src].rest+'/ping':src==='td'?'https://api.twelvedata.com/':src==='bq'?'https://biquote.io/':src==='oa'?`https://api-${H()}.oanda.com/`:null}
+const NET={ms:null,bps:0,b:0,t:performance.now(),fail:false,fails:0,last:0,tick:0};
+function feedIn(len){NET.b+=len||0;NET.last=performance.now()}
+function pingURL(){return BH[src]?BH[src].rest+'/ping':src==='td'?'https://api.twelvedata.com/':src==='bq'?`https://biquote.io/api/${sym}`:src==='oa'?`https://api-${H()}.oanda.com/`:null}
 async function pingOnce(){const u=pingURL();if(!u)return;const t0=performance.now();
-  try{await fetch(u+(u.includes('?')?'&':'?')+'_='+Date.now(),{mode:'no-cors',cache:'no-store'});NET.ms=Math.max(1,Math.round(performance.now()-t0));NET.fail=false}
-  catch(e){NET.ms=null;NET.fail=true}}
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000);
+  try{await fetch(u+(u.includes('?')?'&':'?')+'_='+Date.now(),{mode:'no-cors',cache:'no-store',signal:ac.signal});NET.ms=Math.max(1,Math.round(performance.now()-t0));NET.fails=0;NET.fail=false}
+  catch(e){if(++NET.fails>=2){NET.ms=null;NET.fail=true}} // one failed ping is not "offline"
+  finally{clearTimeout(to)}}
 function netHTML(){
   if(!S.sl.net)return'';
-  const ms=NET.ms,bad=NET.fail||ms==null,col=bad?'#ef5350':ms<150?'#26a69a':ms<400?'#f7a600':'#ef5350',
+  const ms=NET.ms,recent=NET.last&&performance.now()-NET.last<6000,bad=!recent&&(NET.fail||ms==null),col=bad?'#ef5350':ms<150?'#26a69a':ms<400?'#f7a600':'#ef5350',
     bs=NET.bps>=1024?(NET.bps/1024).toFixed(1)+' KB/s':Math.round(NET.bps)+' B/s';
-  return ` <span class="net"><span style="color:${col}">●</span> <span class="sm">${bad?'offline':ms+' ms'} · ${bs}</span></span>`}
-setInterval(()=>{const now=performance.now(),dt=(now-NET.t)/1000;if(dt>0){NET.bps=NET.b/dt;NET.b=0;NET.t=now}
+  return ` <span class="net"><span style="color:${col}">●</span> <span class="sm">${bad?'offline':ms==null?'live':ms+' ms'} · ${bs}</span></span>`}
+setInterval(()=>{const now=performance.now(),dt=(now-NET.t)/1000;if(dt>0){NET.bps=NET.bps*0.7+(NET.b/dt)*0.3;NET.b=0;NET.t=now}
   if(NET.tick++%5===0&&S.sl.net&&!document.hidden)pingOnce().then(()=>{if(S.sl.net)updSL()});
   if(S.sl.net)updSL()},1000);
 

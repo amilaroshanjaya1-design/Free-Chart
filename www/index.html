@@ -218,6 +218,13 @@ body.full #fbar{display:flex}
 .cpo input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;outline:0;border:1px solid var(--line);padding:0}
 .cpo input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #2962ff}
 .cpo input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #2962ff}
+#st #bReplay{margin-left:auto;padding:2px 10px;border-radius:6px}#st #bReplay+#bUndo{margin-left:4px}
+#rpCut{display:none;position:absolute;top:0;bottom:28px;width:2px;background:#2962ff;z-index:20}#rpCut:before{content:"";position:absolute;left:2px;top:0;bottom:0;width:100vw;background:rgba(19,23,34,.6);pointer-events:none}#rpCut button{position:absolute;top:45%;left:-21px;width:44px;height:44px;border-radius:50%;border:0;background:#2962ff;color:#fff;padding:0;touch-action:none}#rpCut i{position:absolute;top:0;bottom:0;left:-14px;width:30px;touch-action:none}#main{overflow:hidden}
+#rpb{display:none;gap:4px;align-items:center;padding:4px 6px;background:var(--panel);border-top:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+#rpb button,#rpb select,#rpp button,#rpp select,#rpp input{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px}
+#rpBuy{color:#26a69a!important}#rpSell{color:#ef5350!important}#rpMini{font-size:12px;color:var(--mut)}#rpX{margin-left:auto}
+#body{position:relative}#rpp{display:none;position:absolute;right:0;top:0;bottom:0;width:230px;z-index:30;overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:10px;font-size:13px;color:var(--txt)}
+#rpp label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0}#rpp input[type=number]{width:70px}#rpp select{max-width:140px}#rpRes{line-height:1.7;margin-top:10px}
 </style></head>
 <body>
 <div class="bar">
@@ -234,9 +241,10 @@ body.full #fbar{display:flex}
 <div id="body">
   <div id="wrap"><div id="main"><canvas id="cv"></canvas><div id="sline"></div><div id="curl" class="vt"></div><div id="pane" class="vt"><button id="bPane" title="Maximize / restore chart pane">⤢</button></div><div id="nav" class="vt"><button id="nZo" title="Zoom out">−</button><button id="nZi" title="Zoom in">+</button><button id="nL" title="Scroll back">‹</button><button id="nR" title="Scroll forward">›</button><button id="nE" title="Scroll to latest bar">⇥</button></div><div id="demo" style="display:none"></div><div id="cdn"></div><button id="plus" title="Add alert or horizontal line at this price">+</button><div id="csw"><span id="scm" class="vt"><button id="bA" title="Auto scale">A</button><button id="bL" title="Log scale">L</button></span><button id="bGear" title="Chart settings">⚙</button></div><div id="fl"><button id="fS">⚙ Settings</button><input type="color" id="fC" title="Colour"><button id="fD">Delete</button></div></div><div id="rsi"></div></div></div>
 <div id="mk"></div>
-<div id="st"><span id="stat">Loading…</span><button id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="bRedo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="bFs" title="Fullscreen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+<div id="rpb"><button id="rpPick" title="Choose start point"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8L20 18M8.5 16L20 6"/></svg> Start</button><button id="rpPlay">▶</button><button id="rpStep" title="Next bar">▷|</button><select id="rpSpd"></select><button id="rpBuy">Buy</button><button id="rpSell">Sell</button><span id="rpMini"></span><button id="rpSet" title="Replay settings">⚙</button><button id="rpX" title="Exit replay">✕</button></div>
+<div id="st"><span id="stat">Loading…</span><button id="bReplay" title="Bar replay"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M11 7l-6 5 6 5zM20 7l-6 5 6 5z"/></svg> Replay</button><button id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="bRedo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="bFs" title="Fullscreen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 
-<div id="fbar"><div id="fql"><button id="fqSym" data-m="1" title="Change symbol"></button><div id="fqTfs" title="Scroll to change timeframe"></div></div><div id="fmid"><button id="fbDraw" title="All drawing tools"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button><button id="fbInd" data-m="1" title="Indicators"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg></button><button id="fbAl" title="Alerts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17h12l-2-3v-4a4 4 0 0 0-8 0v4z"/><path d="M10 20h4"/></svg></button><button id="fbObj" title="Objects on this chart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button><button id="fbUndo" title="Undo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="fbRedo" title="Redo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="fbSet" title="Chart settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button></div><div id="fqr"></div></div>
+<div id="fbar"><div id="fql"><button id="fqSym" data-m="1" title="Change symbol"></button><div id="fqTfs" title="Scroll to change timeframe"></div></div><div id="fmid"><button id="fbDraw" title="All drawing tools"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button><button id="fbInd" data-m="1" title="Indicators"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg></button><button id="fbReplay" title="Bar replay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M11 7l-6 5 6 5zM20 7l-6 5 6 5z"/></svg></button><button id="fbAl" title="Alerts"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17h12l-2-3v-4a4 4 0 0 0-8 0v4z"/><path d="M10 20h4"/></svg></button><button id="fbObj" title="Objects on this chart"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button><button id="fbUndo" title="Undo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="fbRedo" title="Redo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="fbSet" title="Chart settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button></div><div id="fqr"></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const GROUPS={
@@ -264,7 +272,7 @@ const SUP={ // timeframes each source serves natively; others are built by aggre
  oa:{'1m':'M1','5m':'M5','15m':'M15','30m':'M30','1h':'H1','2h':'H2','4h':'H4','1D':'D','1W':'W','1M':'M'}};
 let K={};try{K=JSON.parse(localStorage.getItem('fckeys')||'{}')}catch(e){}
 const H=()=>K.env==='live'?'fxtrade':'fxpractice';
-let bqT=null,bqParam=null;let src='bin',sym='BTCUSDT',tf='1h',dtf='1h',ws=null,abortCtl=null,data=[],BARS=5000,loadId=0,demoOn=false,autoPr=2;
+let bqT=null,bqParam=null;let src='bin',sym='BTCUSDT',tf='1h',dtf='1h',ws=null,abortCtl=null,data=[],RP={on:false,full:null,pend:0,open:null,log:[],mk:[],timer:0,pick:false},BARS=5000,loadId=0,demoOn=false,autoPr=2;
 // Binance spot (crypto + EUR/GBP/AUD vs USDT) and Binance USDⓈ-M futures (XAUUSDT gold, XAGUSDT silver) - both need no API key
 const BH={bin:{rest:'https://api.binance.com/api/v3',ws:'wss://stream.binance.com:9443/ws'},fut:{rest:'https://fapi.binance.com/fapi/v1',ws:'wss://fstream.binance.com/ws'}};
 
@@ -350,7 +358,7 @@ function showPrice(){if(!data.length){$('price').textContent='no data';$('price'
 function fit(hard){if(!hard&&S.sc.sle&&leftT!=null&&data.length){const i=data.findIndex(b=>b.time>=leftT),span=Math.max(5,leftSec/TFS[tf]);if(i>=0){ts.setVisibleLogicalRange({from:i,to:i+span});return}}
   ts.setVisibleLogicalRange({from:Math.max(0,data.length-150),to:data.length+S.cv.mr})}
 function render(){calcPrec();applyPrec();setCandles();lineS.setData(data.map(c=>({time:c.time,value:c.close})));vol.setData(data.map(volPt));indicators();showPrice();fit()}
-function tick(c){const l=data[data.length-1];if(l&&c.time<l.time)return; // late bar (e.g. from the previous timeframe) - ignore
+function tick(c){if(RP.on)return;const l=data[data.length-1];if(l&&c.time<l.time)return; // late bar (e.g. from the previous timeframe) - ignore
   if(l&&l.time===c.time)data[data.length-1]=c;else data.push(c);
   candle.update(S.sy.pc?cpt(c,data.length-1):c);lineS.update({time:c.time,value:c.close});vol.update(volPt(c));if(BH[src]&&fracOf(c.close).length>autoPr){autoPr=fracOf(c.close).length;applyPrec()}indicators();showPrice();alCheck(c.close)}
 
@@ -434,6 +442,7 @@ const FB={'XAU/USD':'bq|XAUUSD','XAG/USD':'bq|XAGUSD','EUR/USD':'bq|EURUSD','GBP
 function useFallback(why){const fb=(src==='td'||src==='oa')&&FB[sym.replace('_','/')];if(!fb)return false;
   const from=sym.replace('_','/');[src,sym]=fb.split('|');$('sym').value=fb;toast(`${from}: ${why} - showing real ${sym} from biquote instead`);return true}
 async function load(){
+  if(RP.on)rpClose();
   if((src==='td'&&!K.td)||(src==='oa'&&(!K.oa||!K.acc)))useFallback('no API key');
   stop();const id=++loadId;sel=cur=null;captureLeft();$('stat').textContent='Loading…';
   try{const d=await hist();if(id!==loadId)return;data=mktFilter(cleanBars(d));dtf=tf;demoOn=false;demoBar('');render();connect()}
@@ -449,7 +458,7 @@ function bucket(p,ts_){ // live price -> current candle, aligned to the history 
   const t=tf==='1M'?l.time:Math.max(l.time,l.time+Math.floor((ts_-l.time)/st)*st);
   tick(l.time===t?{...l,high:Math.max(l.high,p),low:Math.min(l.low,p),close:p}:{time:t,open:l.close,high:p,low:p,close:p,volume:0})}
 const live=()=>$('stat').textContent=`Live - ${sym} ${tf} - ${data.length} bars`;
-function connect(){
+function connect(){if(RP.on)return;
   const nat=!!SUP[src][tf],my=loadId;
   if(BH[src]){
     ws=new WebSocket(`${BH[src].ws}/${sym.toLowerCase()}@kline_${nat?SUP.bin[tf]:'1m'}`);
@@ -941,7 +950,7 @@ function drawCross(){
 let tapSel=null,lastTouchT=0; // touch: drawing under the finger is selected only on a clean tap, never while scrolling
 function onDown(e){
   if(e.touches)lastTouchT=Date.now();tapSel=null;
-  if(e.target.closest&&e.target.closest('#fl,#pbar,#phint,#csw,#nav,#pane,#plus,#sline,#fav,#objp,#xfull'))return;
+  if(e.target.closest&&e.target.closest('#rpCut,#fl,#pbar,#phint,#csw,#nav,#pane,#plus,#sline,#fav,#objp,#xfull'))return;
   const p=xy(e);if(p.x<0||p.x>ts.width()||p.y>mainEl.clientHeight-28)return;const pt=fromXY(p.x,p.y);if(!pt)return;
   if(tool==='eraser'){stopEv(e);if(HIDEALL||LOCKALL)return;const L=list();for(let i=L.length-1;i>=0;i--)if(!L[i].locked&&!L[i].off&&hit(L[i],p)){L.splice(i,1);sel=null;save();dirty();objRender();break}return}
   if(tool==='cur'){
@@ -1494,7 +1503,7 @@ function alFire(a,p){const msg=`${symName()} crossed ${fmtP(a.p)} (price ${fmtP(
   try{if(actx){const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}}catch(e){}
   try{if('Notification' in window&&Notification.permission==='granted')new Notification('FreeCharts alert',{body:msg})}catch(e){}
   try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
-function alCheck(p){if(demoOn)return;const L=ALR[AK()];if(!L||!L.length)return;let hit=false;
+function alCheck(p){if(RP.on||demoOn)return;const L=ALR[AK()];if(!L||!L.length)return;let hit=false;
   L.forEach(a=>{if(a.done)return;if((a.dir==='up'&&p>=a.p)||(a.dir==='down'&&p<=a.p)){a.done=true;a.dt=Date.now();hit=true;alFire(a,p)}});
   if(hit){saveAL();alRefresh()}}
 function addAlert(p){
@@ -2198,6 +2207,90 @@ function buildMenu(){
 }
 /* ---------- startup ---------- */
 (async()=>{const p=P();if(!p||!cloudOK())return;try{const r=await p.getCurrentUser();if(r&&r.user){U=r.user;setTimeout(()=>afterLogin(false),1500)}}catch(e){}})();
+
+// ---------- bar replay + entry accuracy test ----------
+$('body').insertAdjacentHTML('beforeend',`<div id="rpp"><b>Replay settings</b>
+<label>Signal<select id="rpSig"></select></label>
+<label>Auto entry<input type="checkbox" id="rpAuto" checked></label>
+<label>Pause on signal<input type="checkbox" id="rpPause"></label>
+<label>TP (× ATR)<input type="number" id="rpTP" value="2" min="0.1" step="0.1"></label>
+<label>SL (× ATR)<input type="number" id="rpSL" value="1" min="0.1" step="0.1"></label>
+<label>Fast test bars<input type="number" id="rpN" value="300" min="1" step="50"></label>
+<button id="rpFast">⚡ Fast test</button> <button id="rpReset">Reset</button><div id="rpRes"></div></div>`);
+[10,7,5,3,1,.5,.3,.2,.1].forEach(v=>$('rpSpd').add(new Option(v+'x',v,v===1,v===1)));
+const rpNum=(id,d)=>{const v=+$(id).value;return v>0?v:d};
+function rpAtr(){const a=data.slice(-15);let s=0;for(let i=1;i<a.length;i++)s+=Math.max(a[i].high-a[i].low,Math.abs(a[i].high-a[i-1].close),Math.abs(a[i].low-a[i-1].close));return s/Math.max(1,a.length-1)}
+const rpX_=(a,b,c,d)=>[a,b,c,d].some(v=>v==null||isNaN(v))?0:a<=c&&b>d?1:a>=c&&b<d?-1:0; // line a->b crosses line c->d
+// signal from the last CLOSED bar only - never sees future bars
+function rpSignal(){
+  const k=$('rpSig').value,n=data.length;if(n<60)return 0;
+  if(k==='ema'){const a=ema(data,20),b=ema(data,50);return rpX_(a.at(-2)?.value,a.at(-1)?.value,b.at(-2)?.value,b.at(-1)?.value)}
+  if(k==='rsi'){const r=rsi(data),p=r.at(-2).value,c=r.at(-1).value;return p<30&&c>=30?1:p>70&&c<=70?-1:0}
+  const ci=CI.list.find(c=>String(c.id)===k);if(!ci)return 0;
+  let ds;try{ds=ciExec(ci.code)}catch(e){return 0}
+  const two=s=>[n-2,n-1].map(i=>{if(s.values)return s.values[i];const p=s.data&&s.data.find(q=>q.time===data[i].time);return p?p.value:null});
+  ds=ds.filter(s=>s.values||s.data);if(!ds.length)return 0;
+  const sg=ds.find(s=>/signal_entry|^signal$/i.test(s.name));
+  if(sg){const v=two(sg)[1];return v>0?1:v<0?-1:0}
+  const [a,b]=two(ds[0]),price=ds[0].pane!=='sub',L=ds[0].levels;
+  if(ds[1]&&ds[1].pane===ds[0].pane){const [c,d]=two(ds[1]);return rpX_(a,b,c,d)}
+  if(price)return rpX_(data[n-2].close,data[n-1].close,a,b);
+  if(L.length>1){const lo=Math.min(...L),hi=Math.max(...L);return a<lo&&b>=lo?1:a>hi&&b<=hi?-1:0}
+  return rpX_(a,b,0,0)
+}
+function rpEnter(dir,price,auto){const a=rpAtr(),b=data[data.length-1];
+  RP.open={dir,e:price,tp:price+dir*a*rpNum('rpTP',2),sl:price-dir*a*rpNum('rpSL',1),r:rpNum('rpTP',2)/rpNum('rpSL',1),auto};
+  RP.mk.push({time:b.time,position:dir>0?'belowBar':'aboveBar',shape:dir>0?'arrowUp':'arrowDown',color:dir>0?'#26a69a':'#ef5350',text:(auto?'':'M ')+(dir>0?'Buy':'Sell')})}
+function rpCheck(c){const o=RP.open;if(!o)return;
+  const sl=o.dir>0?c.low<=o.sl:c.high>=o.sl,tp=o.dir>0?c.high>=o.tp:c.low<=o.tp;if(!sl&&!tp)return;
+  const win=!sl; // both inside one bar -> counted as loss
+  RP.log.push({auto:o.auto,dir:o.dir,win,R:win?o.r:-1});RP.open=null;
+  RP.mk.push({time:c.time,position:'inBar',shape:'circle',color:win?'#26a69a':'#ef5350',text:win?'TP':'SL'})}
+function rpStats(){
+  const row=(name,l)=>{if(!l.length)return `<div><b>${name}</b>: no trades</div>`;const w=l.filter(t=>t.win).length,R=l.reduce((s,t)=>s+t.R,0),
+    side=d=>{const x=l.filter(t=>t.dir===d);return x.length?Math.round(100*x.filter(t=>t.win).length/x.length)+'% ('+x.length+')':'-'};
+    return `<div><b>${name}</b>: ${(100*w/l.length).toFixed(1)}% accuracy<br>Trades ${l.length} · Win ${w} · Loss ${l.length-w}<br>Net ${R.toFixed(2)}R<br>Buy ${side(1)} · Sell ${side(-1)}</div>`};
+  const o=RP.open;$('rpRes').innerHTML=row('Indicator',RP.log.filter(t=>t.auto))+row('Manual',RP.log.filter(t=>!t.auto))+(o?`<div>Open ${o.dir>0?'Buy':'Sell'} @ ${o.e.toFixed(5)}<br>TP ${o.tp.toFixed(5)}<br>SL ${o.sl.toFixed(5)}</div>`:'');
+  const l=RP.log;$('rpMini').textContent=l.length?`${Math.round(100*l.filter(t=>t.win).length/l.length)}% · ${l.length} trades`:''}
+function rpStep(quiet){
+  const c=RP.full&&RP.full[data.length];if(!c){rpStop();toast('End of data');return false}
+  data.push(c);
+  if(RP.pend){const d=RP.pend;RP.pend=0;if(!RP.open)rpEnter(d,c.open,true)} // enter at next bar's open
+  rpCheck(c);
+  let s=0;if($('rpAuto').checked&&!RP.open){s=rpSignal();RP.pend=s}
+  if(!quiet){candle.update(S.sy.pc?cpt(c,data.length-1):c);lineS.update({time:c.time,value:c.close});vol.update(volPt(c));indicators();candle.setMarkers(RP.mk);showPrice();rpStats();if(s&&$('rpPause').checked)rpStop()}
+  return true}
+function rpStop(){clearInterval(RP.timer);RP.timer=0;$('rpPlay').textContent='▶'}
+function rpPlay(){if(!RP.full)return toast('Cut at a candle first');$('rpPlay').textContent='⏸';clearInterval(RP.timer);RP.timer=setInterval(rpStep,1000/+$('rpSpd').value)}
+function rpDraw(){setCandles();lineS.setData(data.map(c=>({time:c.time,value:c.close})));vol.setData(data.map(volPt));indicators();candle.setMarkers(RP.mk);showPrice();rpStats();dirty()}
+function rpReset(){RP.pend=0;RP.open=null;RP.log=[];RP.mk=[];candle.setMarkers([]);rpStats()}
+function rpPickMode(){rpStop();if(RP.full){data=RP.full.slice();RP.full=null;rpReset();rpDraw()}RP.pick=true;const v=ts.getVisibleLogicalRange();RP.cut=Math.max(60,Math.min(data.length-2,Math.round(v?(v.from+v.to)/2:data.length-50)));rpPlace();toast('Drag the line to a candle, then tap the scissors')}
+function rpClose(){rpStop();if(RP.full)data=RP.full;RP.on=RP.pick=false;RP.full=null;rpReset();$('rpb').style.display=$('rpp').style.display='none'}
+$('bReplay').onclick=$('fbReplay').onclick=()=>{if(RP.on)return;if(data.length<100)return toast('Not enough data');stop();RP.on=true;$('rpb').style.display='flex';
+  const q=$('rpSig');q.innerHTML='';q.add(new Option('EMA 20/50 cross','ema'));q.add(new Option('RSI 30/70','rsi'));CI.list.forEach(c=>q.add(new Option(c.name||'Custom '+c.id,String(c.id))));rpPickMode()};
+mainEl.insertAdjacentHTML('beforeend','<div id="rpCut"><i></i><button title="Cut here"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8L20 18M8.5 16L20 6"/></svg></button></div>');
+const rpCut=$('rpCut'),rpBtn=rpCut.querySelector('button');
+function rpPlace(){if(!RP.pick){rpCut.style.display='none';return}const x=ts.logicalToCoordinate(RP.cut);rpCut.style.display=x==null||x<0||x>ts.width()?'none':'block';rpCut.style.left=(x+LW())+'px';requestAnimationFrame(rpPlace)}
+function rpMove(e){const l=ts.coordinateToLogical(Math.max(0,Math.min(ts.width(),xy(e).x)));if(l!=null)RP.cut=Math.max(60,Math.min(data.length-2,Math.round(l)))}
+function rpDoCut(){if(!RP.pick)return;const i=RP.cut+1;RP.full=data.slice();data=data.slice(0,i);RP.pick=false;rpCut.style.display='none';rpDraw();ts.setVisibleLogicalRange({from:i-90,to:i+15})}
+// drag the line or scissors to choose the candle; tap the scissors to cut
+let rpDrag=null,rpDown=null;
+['touchstart','mousedown'].forEach(n=>rpCut.addEventListener(n,e=>e.stopPropagation()));
+rpCut.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();rpDrag={x:e.clientX,moved:false,btn:!!e.target.closest('button')};rpCut.setPointerCapture(e.pointerId)});
+rpCut.addEventListener('pointermove',e=>{if(!rpDrag)return;if(Math.abs(e.clientX-rpDrag.x)>6)rpDrag.moved=true;if(rpDrag.moved)rpMove(e)});
+rpCut.addEventListener('pointerup',()=>{const d=rpDrag;rpDrag=null;if(d&&d.btn&&!d.moved)rpDoCut()});
+rpCut.addEventListener('pointercancel',()=>rpDrag=null);
+mainEl.addEventListener('pointerdown',e=>{rpDown=[e.clientX,e.clientY]},true);
+mainEl.addEventListener('pointerup',e=>{if(!RP.pick||!rpDown||e.target.closest('#rpCut,button')||Math.hypot(e.clientX-rpDown[0],e.clientY-rpDown[1])>8)return;if(xy(e).x<=ts.width())rpMove(e)},true);
+$('rpPick').onclick=rpPickMode;
+$('rpPlay').onclick=()=>RP.timer?rpStop():rpPlay();
+$('rpStep').onclick=()=>{rpStop();if(RP.full)rpStep()};
+$('rpSpd').onchange=()=>{if(RP.timer)rpPlay()};
+$('rpBuy').onclick=$('rpSell').onclick=e=>{if(!RP.full)return;if(RP.open)return toast('A trade is already open');RP.pend=0;rpEnter(e.target.id==='rpBuy'?1:-1,data[data.length-1].close,false);candle.setMarkers(RP.mk);rpStats()};
+$('rpFast').onclick=()=>{if(!RP.full)return toast('Cut at a candle first');rpStop();const n=Math.min(rpNum('rpN',300),RP.full.length-data.length);for(let i=0;i<n;i++)rpStep(true);rpDraw();ts.scrollToRealTime()};
+$('rpReset').onclick=rpReset;$('rpSig').onchange=rpReset;
+$('rpSet').onclick=()=>{const p=$('rpp');p.style.display=p.style.display==='block'?'none':'block';rpStats()};
+$('rpX').onclick=()=>{if(confirm('Exit replay mode?')){rpClose();load()}};
 })();
 </script>
 </body></html>

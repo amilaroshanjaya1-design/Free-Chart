@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>FreeCharts</title>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
@@ -29,6 +30,8 @@ button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .pill.on{background:#0f3d37;color:#26a69a}.pill.off{background:#4a1e1e;color:#ef5350}
 #st{padding:4px 8px;color:var(--mut);font-size:11px;background:var(--panel);display:flex;justify-content:space-between;gap:8px}
 a{color:var(--mut)}
+#tv-attr-logo{display:none!important}
+#wm{position:absolute;left:8px;bottom:34px;width:30px;height:30px;opacity:.55;z-index:4;pointer-events:none;user-select:none;-webkit-user-drag:none}.pl #wm{left:calc(var(--pw,56px) + 8px)}
 .focus .bar,.focus #mk{display:none}.focus #st .by,.focus #st #stat{display:none}.focus #st{justify-content:flex-end}.focus #st #bUndo{margin-left:0}
 
 input[type=text],input[type=number]{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font:inherit}
@@ -239,7 +242,7 @@ body.full #fbar{display:flex}
   <span id="price">-</span>
 </div>
 <div id="body">
-  <div id="wrap"><div id="main"><canvas id="cv"></canvas><div id="sline"></div><div id="curl" class="vt"></div><div id="pane" class="vt"><button id="bPane" title="Maximize / restore chart pane">⤢</button></div><div id="nav" class="vt"><button id="nZo" title="Zoom out">−</button><button id="nZi" title="Zoom in">+</button><button id="nL" title="Scroll back">‹</button><button id="nR" title="Scroll forward">›</button><button id="nE" title="Scroll to latest bar">⇥</button></div><div id="demo" style="display:none"></div><div id="cdn"></div><button id="plus" title="Add alert or horizontal line at this price">+</button><div id="csw"><span id="scm" class="vt"><button id="bA" title="Auto scale">A</button><button id="bL" title="Log scale">L</button></span><button id="bGear" title="Chart settings">⚙</button></div><div id="fl"><button id="fS">⚙ Settings</button><input type="color" id="fC" title="Colour"><button id="fD">Delete</button></div></div><div id="rsi"></div></div></div>
+  <div id="wrap"><div id="main"><img id="wm" alt="" src="data:image/png;base64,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"><canvas id="cv"></canvas><div id="sline"></div><div id="curl" class="vt"></div><div id="pane" class="vt"><button id="bPane" title="Maximize / restore chart pane">⤢</button></div><div id="nav" class="vt"><button id="nZo" title="Zoom out">−</button><button id="nZi" title="Zoom in">+</button><button id="nL" title="Scroll back">‹</button><button id="nR" title="Scroll forward">›</button><button id="nE" title="Scroll to latest bar">⇥</button></div><div id="demo" style="display:none"></div><div id="cdn"></div><button id="plus" title="Add alert or horizontal line at this price">+</button><div id="csw"><span id="scm" class="vt"><button id="bA" title="Auto scale">A</button><button id="bL" title="Log scale">L</button></span><button id="bGear" title="Chart settings">⚙</button></div><div id="fl"><button id="fS">⚙ Settings</button><input type="color" id="fC" title="Colour"><button id="fD">Delete</button></div></div><div id="rsi"></div></div></div>
 <div id="mk"></div>
 <div id="rpb"><button id="rpPick" title="Choose start point"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8L20 18M8.5 16L20 6"/></svg> Start</button><button id="rpPlay">▶</button><button id="rpStep" title="Next bar">▷|</button><select id="rpSpd"></select><button id="rpBuy">Buy</button><button id="rpSell">Sell</button><span id="rpMini"></span><button id="rpSet" title="Replay settings">⚙</button><button id="rpX" title="Exit replay">✕</button></div>
 <div id="st"><span id="stat">Loading…</span><button id="bReplay" title="Bar replay"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M11 7l-6 5 6 5zM20 7l-6 5 6 5z"/></svg> Replay</button><button id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="bRedo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="bFs" title="Fullscreen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
@@ -276,7 +279,7 @@ let bqT=null,bqParam=null;let src='bin',sym='BTCUSDT',tf='1h',dtf='1h',ws=null,a
 // Binance spot (crypto + EUR/GBP/AUD vs USDT) and Binance USDⓈ-M futures (XAUUSDT gold, XAGUSDT silver) - both need no API key
 const BH={bin:{rest:'https://api.binance.com/api/v3',ws:'wss://stream.binance.com:9443/ws'},fut:{rest:'https://fapi.binance.com/fapi/v1',ws:'wss://fstream.binance.com/ws'}};
 
-const base={layout:{background:{color:'#131722'},textColor:'#d1d4dc'},grid:{vertLines:{color:'#1e222d'},horzLines:{color:'#1e222d'}},
+const base={layout:{background:{color:'#131722'},textColor:'#d1d4dc',attributionLogo:false},grid:{vertLines:{color:'#1e222d'},horzLines:{color:'#1e222d'}},
   rightPriceScale:{borderColor:'#2a2e39'},timeScale:{borderColor:'#2a2e39',timeVisible:true},autoSize:true};
 const main=LightweightCharts.createChart($('main'),base), rsiC=LightweightCharts.createChart($('rsi'),base), ts=main.timeScale();
 const candle=main.addCandlestickSeries({upColor:'#26a69a',downColor:'#ef5350',borderVisible:false,wickUpColor:'#26a69a',wickDownColor:'#ef5350'});
@@ -1182,6 +1185,8 @@ $('bMore').onclick=e=>menu(e.currentTarget,'',m=>{
     K.acc=(prompt('OANDA account ID (e.g. 101-001-1234567-001):',K.acc||'')||'').trim();
     K.env=(prompt('OANDA environment: practice or live',K.env||'practice')||'practice').trim();
     try{localStorage.setItem('fckeys',JSON.stringify(K))}catch(e){}buildSyms();load()})});
+// first tap -> hide the phone's status bar (fullscreen); the corner button still toggles it
+document.addEventListener('pointerup',()=>{const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen){const r=d.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}}catch(e){}},{once:true});
 $('bFs').onclick=()=>{const d=document.documentElement;
   if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen();else document.body.classList.toggle('focus')};
 function buildSyms(){const el=$('sym');el.innerHTML='';
@@ -1464,7 +1469,7 @@ function openChartSettings(tab){
 }
 // ---------- alerts: added from the + button, checked against the live price while the page is open ----------
 let ALR={},alLines=[],actx=null;try{ALR=JSON.parse(localStorage.getItem('fcalerts1')||'{}')}catch(e){}
-const AK=()=>src+'|'+sym,saveAL=()=>{try{localStorage.setItem('fcalerts1',JSON.stringify(ALR))}catch(e){}};
+const AK=()=>src+'|'+sym,saveAL=()=>{try{localStorage.setItem('fcalerts1',JSON.stringify(ALR))}catch(e){}try{bgSync()}catch(e){}};
 const symName=()=>sym.replace('_','/'),fmtP=p=>{const d=precOf();return p.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
 function toast(msg,hit){let box=$('toasts');if(!box){box=document.createElement('div');box.id='toasts';document.body.append(box)}
   const t=document.createElement('div');t.className='toast'+(hit?' al':'');const s=document.createElement('span'),x=document.createElement('i');s.textContent=msg;x.textContent='✕';x.onclick=()=>t.remove();t.append(s,x);box.append(t);
@@ -1501,13 +1506,29 @@ function alColorMenu(a,g){closeMenus();const m=document.createElement('div');m.c
   m.style.left=Math.max(4,Math.min(bx-m.offsetWidth+56,innerWidth-m.offsetWidth-4))+'px';m.style.top=Math.max(4,Math.min(by,innerHeight-m.offsetHeight-4))+'px';openM=m}
 function alPerm(){try{if(!actx&&(window.AudioContext||window.webkitAudioContext))actx=new(window.AudioContext||window.webkitAudioContext)();if(actx&&actx.state==='suspended')actx.resume()}catch(e){}
   try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
-function alFire(a,p){const msg=`${symName()} crossed ${fmtP(a.p)} (price ${fmtP(p)})`;toast('🔔 Alert: '+msg,true);
+function alFire(a,p){const msg=`${symName()} ${a.dir==='up'?'crossed above':'dropped to'} ${fmtP(a.p)} (price ${fmtP(p)})`;toast('🔔 Alert: '+msg,true);
   try{if(actx){const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}}catch(e){}
-  try{if('Notification' in window&&Notification.permission==='granted')new Notification('FreeCharts alert',{body:msg})}catch(e){}
+  if(!pushNow('FreeCharts alert',msg))try{if('Notification' in window&&Notification.permission==='granted')new Notification('FreeCharts alert',{body:msg})}catch(e){}
   try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
 function alCheck(p){if(RP.on||demoOn)return;const L=ALR[AK()];if(!L||!L.length)return;let hit=false;
   L.forEach(a=>{if(a.done)return;if((a.dir==='up'&&p>=a.p)||(a.dir==='down'&&p<=a.p)){a.done=true;a.dt=Date.now();hit=true;alFire(a,p)}});
   if(hit){saveAL();alRefresh()}}
+// ---------- push notifications (Android APK): instant while the app runs; every ~15 min through the background runner while it is closed ----------
+const CAPN=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const LN=CAPN?Capacitor.Plugins.LocalNotifications:null,BGR=CAPN?Capacitor.Plugins.BackgroundRunner:null,SBAR=CAPN?Capacitor.Plugins.StatusBar:null;
+const BG_LABEL='com.freecharts.alerts',BG_SRC={bin:1,fut:1,bq:1}; // sources the background runner can read without an API key
+function pushNow(title,body){if(!LN)return false;try{LN.schedule({notifications:[{id:Date.now()%2147483647,title,body}]}).catch(()=>{});return true}catch(e){return false}}
+function bgSync(){if(!BGR)return;try{const list=[];Object.keys(ALR).forEach(k=>{const[s,y]=k.split('|');if(!BG_SRC[s])return;ALR[k].forEach(a=>{if(!a.done)list.push({id:a.id,s,y,p:a.p,dir:a.dir})})});
+  BGR.dispatchEvent({label:BG_LABEL,event:'setAlerts',details:{list}}).catch(()=>{})}catch(e){}}
+async function bgTake(){if(!BGR)return;try{const r=await BGR.dispatchEvent({label:BG_LABEL,event:'takeFired',details:{}}),ids=(r&&r.fired)||[];if(!ids.length)return;
+  let ch=false;Object.values(ALR).forEach(L=>L.forEach(a=>{if(!a.done&&ids.includes(a.id)){a.done=true;a.dt=Date.now();ch=true}}));if(ch){saveAL();alRefresh()}}catch(e){}}
+async function pushBoot(){if(!CAPN)return;
+  try{if(LN)await LN.requestPermissions()}catch(e){}
+  try{if(BGR)await BGR.requestPermissions({apis:['notifications']})}catch(e){}
+  try{if(SBAR)SBAR.hide()}catch(e){}
+  bgSync();bgTake()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bgTake()});
+setTimeout(pushBoot,1500);
 function addAlert(p){
   const go=()=>{const l=data.length?data[data.length-1].close:p;(ALR[AK()]=ALR[AK()]||[]).push({id:Date.now()+'',p,dir:p>=l?'up':'down',t:Date.now()});saveAL();alRefresh();alPerm();toast(`Alert added: ${symName()} at ${fmtP(p)}`)};
   if(pMode()==='log'&&!S.al.nolw){ // same warning as the reference video
@@ -2061,6 +2082,7 @@ setTool('cur');load();
 <style>
 :root{--tbh:54px}
 @media (max-height:520px){:root{--tbh:38px}#tabbar span{display:none}}
+html,body{background:#000}
 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
 #tabbar{flex:none;position:relative;z-index:60;display:flex;height:calc(var(--tbh) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#000;border-top:1px solid var(--line)}
 body.full #tabbar{display:none}

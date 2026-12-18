@@ -11,6 +11,10 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
+      - name: Install notification plugins
+        run: |
+          V=$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
+          npm install @capacitor/local-notifications@latest-$V @capacitor/status-bar@latest-$V @capacitor/background-runner@latest-$V
       - run: npx cap add android
       - run: npx --yes @capacitor/assets@3.0.5 generate --android --iconBackgroundColor '#000000' --splashBackgroundColor '#000000'
       - name: Configure Android
@@ -70,6 +74,10 @@ jobs:
             }
           }
           JAVA
+      - name: Patch Android for notifications
+        run: |
+          grep -q "background-runner" android/app/build.gradle || sed -i "/capacitor-cordova-android-plugins\/src\/main\/libs/a\        dirs '../../node_modules/@capacitor/background-runner/android/src/main/libs', 'libs'" android/app/build.gradle
+          grep -q "POST_NOTIFICATIONS" android/app/src/main/AndroidManifest.xml || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
       - name: Show keystore SHA-1
         run: keytool -list -v -keystore debug.keystore -storepass android | grep -E "Alias name|SHA1"

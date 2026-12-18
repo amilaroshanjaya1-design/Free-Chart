@@ -5,6 +5,14 @@
   "backgroundColor": "#131722",
   "plugins": {
     "CapacitorHttp": { "enabled": true },
-    "FirebaseAuthentication": { "providers": ["google.com"] }
+    "FirebaseAuthentication": { "providers": ["google.com"] },
+    "BackgroundRunner": {
+      "label": "com.freecharts.alerts",
+      "src": "runners/alerts.js",
+      "event": "checkAlerts",
+      "repeat": true,
+      "interval": 15,
+      "autoStart": true
+    }
   }
 }

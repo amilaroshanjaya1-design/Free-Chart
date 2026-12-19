@@ -1,0 +1,27 @@
+name: Create release key (run once)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    env:
+      PW: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Generate and encrypt key
+        run: |
+          test -n "$PW" || { echo "Add the RELEASE_KEYSTORE_PASSWORD secret first"; exit 1; }
+          test ! -f release.keystore.enc || { echo "A release key already exists - not overwriting"; exit 1; }
+          keytool -genkeypair -keystore release.keystore -storetype PKCS12 -storepass "$PW" -keypass "$PW" -alias freecharts -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=FreeCharts, O=FreeCharts, C=LK"
+          keytool -list -v -keystore release.keystore -storepass "$PW" | grep -E "Alias name|SHA1|SHA256"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in release.keystore -out release.keystore.enc -pass env:PW
+          rm release.keystore
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add release.keystore.enc
+          git commit -m "Add encrypted release key"
+          git push

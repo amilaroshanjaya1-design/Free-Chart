@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "501257362051-onng5viqi3tjbl6m0pugf3qttc6anncn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.freecharts.app",
+            "certificate_hash": "38cab7e3419f49d2e185c2ec8fdb31554a1f3f3a"
+          }
+        },
+        {
           "client_id": "501257362051-i922thg875ahspv5f6h5aff9lhq6op39.apps.googleusercontent.com",
           "client_type": 3
         }

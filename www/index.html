@@ -2242,13 +2242,17 @@ function ask(title,msg,yes,no){return new Promise(res=>{const o=document.createE
   const c=v=>{o.remove();res(v)};o.querySelector('.tdp').onclick=()=>c(true);o.querySelector('.tdn').onclick=()=>c(false);document.body.append(o)})}
 /* ---------- cloud (Firebase Auth + Firestore REST) ---------- */
 const snap=()=>{const o={};for(let i=0;i<LS.length;i++){const k=LS.key(i);if(synced(k))o[k]=LS.getItem(k)}return o};
+// the data on this device is tagged with the Google account that owns it, so it can never be copied into another account's backup
+const OWN=()=>LS.getItem('fcsyncuid')||'',setOwn=u=>{rawSet.call(LS,'fcsyncuid',u.uid);rawSet.call(LS,'fcsyncmail',u.email||u.displayName||'');LS.removeItem('fcsyncclean')};
+// wipe = remove this account's data from the device (it stays safe in that account's own cloud backup) and return to the default state
+function wipe(){RESTORING=true;const del=[];for(let i=0;i<LS.length;i++){const k=LS.key(i);if(synced(k))del.push(k)}del.forEach(k=>LS.removeItem(k));['fcsyncuid','fcsyncmail','fcsyncts'].forEach(k=>LS.removeItem(k));rawSet.call(LS,'fcsyncclean','1');location.reload()}
 async function idTok(force){const r=await P().getIdToken({forceRefresh:!!force});return r.token}
 async function fs(method,body){
   const url='https://firestore.googleapis.com/v1/projects/'+FB_PROJECT+'/databases/(default)/documents/users/'+U.uid+(method==='PATCH'?'?updateMask.fieldPaths=data&updateMask.fieldPaths=updated':'');
   let r;for(let a=0;a<2;a++){r=await fetch(url,{method,headers:{'Authorization':'Bearer '+await idTok(a>0),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status!==401)break}
   return r}
 async function push(){
-  if(!U)return false;pending=false;const data=JSON.stringify(snap());
+  if(!U)return false;if(OWN()&&OWN()!==U.uid)return false;pending=false;const data=JSON.stringify(snap());
   if(data.length>900000){say('Data too large to back up ('+Math.round(data.length/1024)+' KB)');return false}
   try{const now=Date.now(),r=await fs('PATCH',{fields:{data:{stringValue:data},updated:{integerValue:String(now)}}});
     if(r.ok){rawSet.call(LS,'fcsyncts',String(now));return true}
@@ -2259,9 +2263,12 @@ async function pull(){
   if(!r.ok)throw new Error(r.status===403?'Firestore rules block access':'HTTP '+r.status);
   const f=(await r.json()).fields||{};return{data:JSON.parse((f.data&&f.data.stringValue)||'{}'),updated:+((f.updated&&f.updated.integerValue)||0)}}
 function apply(o){RESTORING=true;const del=[];for(let i=0;i<LS.length;i++){const k=LS.key(i);if(synced(k))del.push(k)}
-  del.forEach(k=>LS.removeItem(k));Object.entries(o).forEach(([k,v])=>{if(synced(k))rawSet.call(LS,k,v)});rawSet.call(LS,'fcsyncts',String(Date.now()));location.reload()}
+  del.forEach(k=>LS.removeItem(k));Object.entries(o).forEach(([k,v])=>{if(synced(k))rawSet.call(LS,k,v)});if(U)setOwn(U);rawSet.call(LS,'fcsyncts',String(Date.now()));location.reload()}
 async function afterLogin(first){
   let c;try{c=await pull()}catch(e){say('Cloud error: '+(e&&e.message||e));return}
+  const own=OWN();
+  if(own&&own!==U.uid||!own&&LS.getItem('fcsyncclean')){apply(c?c.data:{});return} // another account's data (or a clean device): show only THIS account's own backup, or the defaults
+  if(!own)setOwn(U);
   if(!c){await push();buildMenu();return}
   const last=+LS.getItem('fcsyncts')||0;
   if(first||c.updated>last){
@@ -2272,10 +2279,39 @@ async function afterLogin(first){
 async function signIn(){
   const p=P();if(!p){say('Google sign-in works in the Android app only');return}
   try{const r=await p.signInWithGoogle();U=r.user;buildMenu();await afterLogin(true)}catch(e){say('Sign-in failed: '+(e&&(e.message||e.code)||e))}buildMenu()}
-async function signOut(){try{if(U&&LS.getItem('fcsyncauto')!=='0')await push();await P().signOut()}catch(e){}U=null;buildMenu()}
-function sched(){if(!U||RESTORING||LS.getItem('fcsyncauto')==='0')return;pending=true;clearTimeout(tm);tm=setTimeout(()=>push(),6000)}
+async function signOut(){
+  if(U){let ok=false;try{ok=await push()}catch(e){}
+    if(!ok&&!await ask('Backup failed','Your data could not be backed up. Signing out removes this account\'s data from this device. Sign out anyway?','Sign out anyway','Cancel'))return}
+  try{await P().signOut()}catch(e){}U=null;wipe()}
+function sched(){if(!U||RESTORING||LS.getItem('fcsyncauto')==='0')return;pending=true}
 Storage.prototype.setItem=function(k,v){if(this===LS&&RESTORING&&synced(k))return;rawSet.call(this,k,v);if(this===LS&&synced(k))sched()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&pending)push()});
+addEventListener('pagehide',()=>{if(pending)push()});
+/* ---------- backup to / restore from device storage (a .json file) ---------- */
+async function devBackup(){
+  const name='freecharts-backup-'+new Date().toISOString().slice(0,16).replace('T','_').replace(/:/g,'-')+'.json';
+  const txt=JSON.stringify({app:'FreeCharts',v:1,uid:OWN()||(U&&U.uid)||'',mail:LS.getItem('fcsyncmail')||(U&&U.email)||'',time:Date.now(),data:snap()});
+  try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){const F=(C.Plugins&&C.Plugins.Filesystem)||C.registerPlugin('Filesystem');
+    try{await F.requestPermissions()}catch(e){}
+    await F.writeFile({path:'FreeCharts/'+name,data:txt,directory:'DOCUMENTS',encoding:'utf8',recursive:true});say('Saved to Documents/FreeCharts/'+name);return true}}catch(e){}
+  const f=new File([txt],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);say('Backup file saved: '+name);return true}catch(e){say('Could not save the backup file');return false}}
+function devRestore(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+  i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let j;
+    try{j=JSON.parse(await f.text());if(j.app!=='FreeCharts'||!j.data)throw 0}catch(e){return say('That file is not a FreeCharts backup')}
+    if(U&&j.uid&&j.uid!==U.uid)return say('This backup belongs to another account ('+(j.mail||'unknown')+') and cannot be restored into this one');
+    if(!await ask('Restore from device?','Backup made '+new Date(j.time).toLocaleString()+'. This replaces the data on this device.','Restore','Cancel'))return;
+    if(!U&&j.uid){rawSet.call(LS,'fcsyncuid',j.uid);rawSet.call(LS,'fcsyncmail',j.mail||'')}
+    apply(j.data)};i.click()}
+function bkNow(){const o=[];
+  if(U)o.push(['☁ Cloud',async()=>{if(await push())say('Backed up to cloud');buildMenu()}]);
+  o.push(['📱 Device storage',()=>devBackup()]);
+  if(U)o.push(['Both',async()=>{const a=await push();await devBackup();if(a)say('Cloud backup done');buildMenu()}]);wSheet(o)}
+function restoreFrom(){const o=[];
+  if(U)o.push(['☁ Cloud',async()=>{try{const c=await pull();if(!c)return say('No backup found');
+    if(await ask('Restore backup?','Saved '+new Date(c.updated).toLocaleString()+'. This replaces the data on this device.','Restore','Cancel'))apply(c.data)}catch(e){say('Cloud error: '+(e&&e.message||e))}}]);
+  o.push(['📱 Device storage (file)',devRestore]);wSheet(o)}
 /* ---------- menu ---------- */
 function buildMenu(){
   const m=$$('menuBody');m.innerHTML='';
@@ -2291,14 +2327,14 @@ function buildMenu(){
   if(!U){
     if(!cloudOK())note('Cloud sync is not set up in this build.');
     else{const g=document.createElement('button');g.className='gbtn';g.textContent='Sign in with Google';g.onclick=signIn;m.append(g);
-      note('Your drawings, templates, indicators and settings are backed up to your account and restored when you sign in on another device.')}}
+      note('Your drawings, templates, indicators and settings are backed up to your account and restored when you sign in on another device.')}
+    row('Back up now',bkNow);row('Restore',restoreFrom)}
   else{
     const ts=+LS.getItem('fcsyncts')||0;note('Last backup: '+(ts?new Date(ts).toLocaleString():'never'));
-    row('Back up now',async()=>{const ok=await push();if(ok)say('Backed up');buildMenu()});
-    row('Restore from cloud',async()=>{try{const c=await pull();if(!c)return say('No backup found');
-      if(await ask('Restore backup?','Saved '+new Date(c.updated).toLocaleString()+'. This replaces the data on this device.','Restore','Cancel'))apply(c.data)}catch(e){say('Cloud error: '+(e&&e.message||e))}});
+    row('Back up now',bkNow);
+    row('Restore',restoreFrom);
     const on=LS.getItem('fcsyncauto')!=='0';
-    row('Auto backup: '+(on?'On':'Off'),()=>{rawSet.call(LS,'fcsyncauto',on?'0':'1');buildMenu()});
+    row('Auto backup on close: '+(on?'On':'Off'),()=>{rawSet.call(LS,'fcsyncauto',on?'0':'1');buildMenu()});
     row('Sign out',signOut,'red')}
   const h=document.createElement('div');h.className='wlh';h.textContent='APP';m.append(h);
   row('Chart settings',()=>{showTab('chart');setTimeout(()=>$$('bGear')&&$$('bGear').click(),120)});

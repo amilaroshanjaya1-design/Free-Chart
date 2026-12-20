@@ -19,6 +19,10 @@ jobs:
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in release.keystore.enc -out "$RUNNER_TEMP/release.keystore" -pass env:PW
           keytool -list -v -keystore "$RUNNER_TEMP/release.keystore" -storepass "$PW" | grep -E "Alias name|SHA1"
       - run: npm install
+      - name: Install notification plugins
+        run: |
+          V=$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
+          npm install @capacitor/local-notifications@latest-$V @capacitor/status-bar@latest-$V @capacitor/background-runner@latest-$V
       - run: npx cap add android
       - name: Configure Android
         run: |
@@ -33,8 +37,61 @@ jobs:
           grep -q "com.google.gms.google-services" android/app/build.gradle || echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
           printf '\next { rgcfaIncludeGoogle = true }\n' >> android/variables.gradle
           printf "\ndependencies { implementation 'com.google.android.gms:play-services-auth:21.2.0' }\n" >> android/app/build.gradle
-          sed -i 's#<style name="\([^"]*\)"\([^>]*\)>#&\n<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' android/app/src/main/res/values/styles.xml
+          sed -i 's#<style name="\([^"]*\)"\([^>]*\)>#&\n<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n<item name="android:windowFullscreen">true</item>#' android/app/src/main/res/values/styles.xml
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          cat > android/app/src/main/java/com/freecharts/app/MainActivity.java <<'JAVA'
+          package com.freecharts.app;
+
+          import android.os.Bundle;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+          import java.io.PrintWriter;
+          import java.io.StringWriter;
+
+          public class MainActivity extends BridgeActivity {
+            private void hideBars() {
+              try {
+                WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                if (c != null) {
+                  c.hide(WindowInsetsCompat.Type.statusBars());
+                  c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                }
+              } catch (Throwable ignored) {}
+            }
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              try {
+                super.onCreate(savedInstanceState);
+                hideBars();
+              } catch (Throwable t) {
+                StringWriter w = new StringWriter();
+                t.printStackTrace(new PrintWriter(w));
+                TextView tv = new TextView(this);
+                tv.setText("FreeCharts startup error - send a screenshot:\n\n" + w);
+                tv.setTextSize(11);
+                tv.setTextIsSelectable(true);
+                tv.setPadding(24, 80, 24, 24);
+                ScrollView sv = new ScrollView(this);
+                sv.addView(tv);
+                setContentView(sv);
+              }
+            }
+            @Override
+            public void onResume() {
+              super.onResume();
+              hideBars();
+            }
+            @Override
+            public void onWindowFocusChanged(boolean hasFocus) {
+              super.onWindowFocusChanged(hasFocus);
+              if (hasFocus) hideBars();
+            }
+          }
+          JAVA
           cat >> android/app/build.gradle <<'GRADLE'
 
           android {
@@ -53,6 +110,10 @@ jobs:
               }
           }
           GRADLE
+      - name: Patch Android for notifications
+        run: |
+          grep -q "background-runner" android/app/build.gradle || sed -i "/capacitor-cordova-android-plugins\/src\/main\/libs/a\        dirs '../../node_modules/@capacitor/background-runner/android/src/main/libs', 'libs'" android/app/build.gradle
+          grep -q "POST_NOTIFICATIONS" android/app/src/main/AndroidManifest.xml || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
       - name: Build release
         env:

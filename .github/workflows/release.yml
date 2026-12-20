@@ -110,6 +110,21 @@ jobs:
               }
           }
           GRADLE
+      - name: Notification icons (app logo)
+        run: |
+          R=android/app/src/main/res
+          mkdir -p $R/drawable
+          if command -v magick >/dev/null 2>&1; then CV="magick"; else CV="convert"; fi
+          SRC=$(ls $R/mipmap-xxxhdpi/ic_launcher.png $R/mipmap-xxhdpi/ic_launcher.png $R/mipmap-xhdpi/ic_launcher.png 2>/dev/null | head -1)
+          if [ -n "$SRC" ]; then
+            cp "$SRC" $R/drawable/ic_notif_large.png
+            # status-bar icon must be white on transparent: use the logo brightness as alpha
+            $CV "$SRC" -colorspace Gray -trim +repage -resize 76x76 -morphology Dilate Disk:1.5 -background black -gravity center -extent 96x96 -alpha copy -channel RGB -evaluate set 100% +channel PNG32:$R/drawable/ic_stat_freecharts.png \
+              || { echo "icon convert failed"; rm -f $R/drawable/ic_stat_freecharts.png; }
+          else
+            echo "launcher icon not found - notifications will use the default icon"
+          fi
+          ls -la $R/drawable | grep -E "ic_stat|ic_notif" || true
       - name: Patch Android for notifications
         run: |
           grep -q "background-runner" android/app/build.gradle || sed -i "/capacitor-cordova-android-plugins\/src\/main\/libs/a\        dirs '../../node_modules/@capacitor/background-runner/android/src/main/libs', 'libs'" android/app/build.gradle

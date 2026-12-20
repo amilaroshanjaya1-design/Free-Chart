@@ -52,7 +52,9 @@ addEventListener('checkAlerts', async (resolve, reject) => {
           id: (Date.now() + notes.length) % 2147483647,
           title: 'FreeCharts alert',
           body: a.y.replace('_', '/') + ' ' + (a.dir === 'up' ? 'crossed above ' : 'dropped to ') + a.p + ' (price ' + fmt(p) + ')',
-          scheduleAt: new Date(Date.now() + 1000)
+          scheduleAt: new Date(Date.now() + 1000),
+          smallIcon: 'ic_stat_freecharts',
+          largeIcon: 'ic_notif_large'
         });
       } else left.push(a);
     }

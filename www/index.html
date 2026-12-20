@@ -1519,21 +1519,38 @@ function alCheck(p){if(RP.on||demoOn)return;const L=ALR[AK()];if(!L||!L.length)r
   L.forEach(a=>{if(a.done)return;if((a.dir==='up'&&p>=a.p)||(a.dir==='down'&&p<=a.p)){a.done=true;a.dt=Date.now();hit=true;alFire(a,p)}});
   if(hit){saveAL();alRefresh()}}
 // ---------- push notifications (Android APK): instant while the app runs; every ~15 min through the background runner while it is closed ----------
-const CAPN=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const LN=CAPN?Capacitor.Plugins.LocalNotifications:null,BGR=CAPN?Capacitor.Plugins.BackgroundRunner:null,SBAR=CAPN?Capacitor.Plugins.StatusBar:null;
+const CAPN=!!(window.Capacitor&&((Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||(Capacitor.getPlatform&&Capacitor.getPlatform()!=='web')));
+// Capacitor 3+ does not always expose plugins on Capacitor.Plugins - fall back to registerPlugin (same as the Firebase code below)
+const capPlug=n=>{if(!CAPN)return null;try{const C=window.Capacitor;return (C.Plugins&&C.Plugins[n])||(C.registerPlugin&&C.registerPlugin(n))||null}catch(e){return null}};
+const LN=capPlug('LocalNotifications'),BGR=capPlug('BackgroundRunner'),SBAR=capPlug('StatusBar');
 const BG_LABEL='com.freecharts.alerts',BG_SRC={bin:1,fut:1,bq:1}; // sources the background runner can read without an API key
 function pushNow(title,body){if(!LN)return false;try{LN.schedule({notifications:[{id:Date.now()%2147483647,title,body}]}).catch(()=>{});return true}catch(e){return false}}
 function bgSync(){if(!BGR)return;try{const list=[];Object.keys(ALR).forEach(k=>{const[s,y]=k.split('|');if(!BG_SRC[s])return;ALR[k].forEach(a=>{if(!a.done)list.push({id:a.id,s,y,p:a.p,dir:a.dir})})});
   BGR.dispatchEvent({label:BG_LABEL,event:'setAlerts',details:{list}}).catch(()=>{})}catch(e){}}
 async function bgTake(){if(!BGR)return;try{const r=await BGR.dispatchEvent({label:BG_LABEL,event:'takeFired',details:{}}),ids=(r&&r.fired)||[];if(!ids.length)return;
   let ch=false;Object.values(ALR).forEach(L=>L.forEach(a=>{if(!a.done&&ids.includes(a.id)){a.done=true;a.dt=Date.now();ch=true}}));if(ch){saveAL();alRefresh()}}catch(e){}}
+let permAsked=false;
+async function askNotifPerm(){
+  if(!LN)return;
+  try{let st=await LN.checkPermissions();
+    if(st&&st.display!=='granted'){st=await LN.requestPermissions();
+      if(st&&st.display==='denied'&&!permAsked){permAsked=true;try{toast('Notifications are blocked - enable them in Android Settings > Apps > FreeCharts > Notifications')}catch(e){}}}}catch(e){}
+  try{if(BGR)await BGR.requestPermissions({apis:['notifications']})}catch(e){}}
+function hideStatusBar(){
+  if(!SBAR)return;
+  try{const r=SBAR.setOverlaysWebView&&SBAR.setOverlaysWebView({overlay:true});if(r&&r.catch)r.catch(()=>{})}catch(e){}
+  try{const r=SBAR.hide();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 async function pushBoot(){if(!CAPN)return;
-  try{if(LN)await LN.requestPermissions()}catch(e){}
-  try{if(BGR)await BGR.requestPermissions({apis:['notifications']})}catch(e){}
-  try{if(SBAR)SBAR.hide()}catch(e){}
+  hideStatusBar();
+  await askNotifPerm();
+  hideStatusBar();
   bgSync();bgTake()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)bgTake()});
-setTimeout(pushBoot,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hideStatusBar();askNotifPerm();bgTake()}});
+// the status bar comes back after a permission dialog / app switch / swipe - keep it hidden
+window.addEventListener('focus',hideStatusBar);
+window.addEventListener('resize',()=>{if(CAPN)setTimeout(hideStatusBar,150)});
+document.addEventListener('pointerup',hideStatusBar,{once:true});
+if(CAPN){document.addEventListener('DOMContentLoaded',()=>setTimeout(pushBoot,300));if(document.readyState!=='loading')setTimeout(pushBoot,300);setTimeout(pushBoot,2500)} // 2nd pass: retries if the native bridge was not ready yet
 function addAlert(p){
   const go=()=>{const l=data.length?data[data.length-1].close:p;(ALR[AK()]=ALR[AK()]||[]).push({id:Date.now()+'',p,dir:p>=l?'up':'down',t:Date.now()});saveAL();alRefresh();alPerm();toast(`Alert added: ${symName()} at ${fmtP(p)}`)};
   if(pMode()==='log'&&!S.al.nolw){ // same warning as the reference video

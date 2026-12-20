@@ -5,6 +5,7 @@
   "backgroundColor": "#131722",
   "plugins": {
     "CapacitorHttp": { "enabled": true },
+    "LocalNotifications": { "smallIcon": "ic_stat_freecharts", "iconColor": "#2962ff" },
     "FirebaseAuthentication": { "providers": ["google.com"] },
     "BackgroundRunner": {
       "label": "com.freecharts.alerts",

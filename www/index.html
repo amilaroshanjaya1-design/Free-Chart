@@ -1524,7 +1524,7 @@ const CAPN=!!(window.Capacitor&&((Capacitor.isNativePlatform&&Capacitor.isNative
 const capPlug=n=>{if(!CAPN)return null;try{const C=window.Capacitor;return (C.Plugins&&C.Plugins[n])||(C.registerPlugin&&C.registerPlugin(n))||null}catch(e){return null}};
 const LN=capPlug('LocalNotifications'),BGR=capPlug('BackgroundRunner'),SBAR=capPlug('StatusBar');
 const BG_LABEL='com.freecharts.alerts',BG_SRC={bin:1,fut:1,bq:1}; // sources the background runner can read without an API key
-function pushNow(title,body){if(!LN)return false;try{LN.schedule({notifications:[{id:Date.now()%2147483647,title,body}]}).catch(()=>{});return true}catch(e){return false}}
+function pushNow(title,body){if(!LN)return false;try{LN.schedule({notifications:[{id:Date.now()%2147483647,title,body,smallIcon:'ic_stat_freecharts',largeIcon:'ic_notif_large',iconColor:'#2962ff'}]}).catch(()=>{});return true}catch(e){return false}}
 function bgSync(){if(!BGR)return;try{const list=[];Object.keys(ALR).forEach(k=>{const[s,y]=k.split('|');if(!BG_SRC[s])return;ALR[k].forEach(a=>{if(!a.done)list.push({id:a.id,s,y,p:a.p,dir:a.dir})})});
   BGR.dispatchEvent({label:BG_LABEL,event:'setAlerts',details:{list}}).catch(()=>{})}catch(e){}}
 async function bgTake(){if(!BGR)return;try{const r=await BGR.dispatchEvent({label:BG_LABEL,event:'takeFired',details:{}}),ids=(r&&r.fired)||[];if(!ids.length)return;

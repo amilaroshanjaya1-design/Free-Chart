@@ -902,7 +902,9 @@ function paint(){
   fl.style.display=sel&&!placing()?'flex':'none';if(sel&&document.activeElement!==$('fC'))$('fC').value=cpHex6(sel.color);flSync();
   if(!data.length)return;
   cx.save();cx.beginPath();cx.rect(0,0,ts.width(),h-28);cx.clip();
-  if(!HIDEALL)list().forEach(d=>{if(d.off)return;try{drawOne(d)}catch(e){}});try{drawAlerts()}catch(e){}if(cur)try{drawOne(cur)}catch(e){}if(placing()&&pc)try{drawCross()}catch(e){}cx.restore();
+  if(!HIDEALL)list().forEach(d=>{if(d.off)return;try{drawOne(d)}catch(e){}});try{drawAlerts()}catch(e){}if(cur)try{drawOne(cur)}catch(e){}if(placing()&&pc)try{drawCross(pc,pcTouch)}catch(e){}
+  if(drag&&drag.d)try{const h=drag.i>=0&&(shape(drag.d)||[])[drag.i],at=h||drag.f;if(at)drawCross(at,drag.touch?drag.f:null)}catch(e){} /* crosshair while editing a drawing */
+  cx.restore();
 }
 (function frame(){
   requestAnimationFrame(frame);
@@ -946,8 +948,8 @@ function pcPlace(){
   else{place(pt);ck++;if(ck>=cur.pts.length)return finishPost(cur)}
   pcUpdate();
 }
-function drawCross(){
-  const W=ts.width(),H=mainEl.clientHeight-28,x=pc.x,y=pc.y,pt=fromXY(x,y);
+function drawCross(at,touch){
+  const W=ts.width(),H=mainEl.clientHeight-28,{x,y}=at,pt=fromXY(x,y);
   cx.save();cx.lineWidth=1;cx.strokeStyle='#2962ff';cx.setLineDash([4,4]);
   cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();cx.setLineDash([]);
   cx.fillStyle='#2962ff';cx.beginPath();cx.arc(x,y,3,0,7);cx.fill();
@@ -955,7 +957,7 @@ function drawCross(){
     const pl=dec(pt.p),pw=cx.measureText(pl).width+10;cx.fillStyle='#2962ff';cx.fillRect(W-pw,y-9,pw,18);cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(pl,W-pw+5,y);
     const tl=new Date(pt.t*1000).toISOString().slice(0,16).replace('T',' '),tw=cx.measureText(tl).width+10,tx=Math.max(0,Math.min(W-tw,x-tw/2));
     cx.fillStyle='#2962ff';cx.fillRect(tx,H-18,tw,18);cx.fillStyle='#fff';cx.fillText(tl,tx+5,H-9)}
-  if(pcTouch){cx.fillStyle='rgba(180,184,196,.85)';cx.beginPath();cx.arc(pcTouch.x,pcTouch.y,9,0,7);cx.fill()}
+  if(touch){cx.fillStyle='rgba(180,184,196,.85)';cx.beginPath();cx.arc(touch.x,touch.y,9,0,7);cx.fill()}
   cx.restore();
 }
 
@@ -970,10 +972,10 @@ function onDown(e){
     const ah=alHit(p);if(ah){if(ah.part==='x'){alDelete(ah.a);return stopEv(e)}if(ah.part==='g'){alColorMenu(ah.a,ah.g);return stopEv(e)}alDrag={a:ah.a,sx:p.x,sy:p.y,moved:false};return stopEv(e)}
     if(alSel){alSel=null;dirty()}
     if(HIDEALL||LOCKALL)return;
-    if(sel&&!sel.locked){const i=handleAt(sel,p);if(i>=0){drag={d:sel,i};return stopEv(e)}}
+    if(sel&&!sel.locked){const i=handleAt(sel,p);if(i>=0){const h=shape(sel)[i];drag={d:sel,i,touch:!!e.touches,f:p,s:p,h:{x:h.x,y:h.y}};dirty();return stopEv(e)}}
     const L=list();for(let i=L.length-1;i>=0;i--)if(hit(L[i],p)){
       if(e.touches&&L[i]!==sel){tapSel=e.touches.length===1?{d:L[i],x:p.x,y:p.y,t:Date.now()}:null;return} // don't select / don't block chart scroll; select on tap only
-      sel=L[i];if(!sel.locked)drag={d:sel,i:-1,start:pt,orig:sel.pts.map(q=>({...q}))};dirty();return stopEv(e)}
+      sel=L[i];if(!sel.locked)drag={d:sel,i:-1,touch:!!e.touches,f:p,start:pt,orig:sel.pts.map(q=>({...q}))};dirty();return stopEv(e)}
     if(sel){sel=null;dirty()}return;
   }
   stopEv(e);
@@ -997,8 +999,9 @@ function onMove(e){
   }
   if(!cur&&!drag)return;const p=xy(e),pt=fromXY(p.x,p.y);if(!pt)return;e.cancelable&&e.preventDefault();
   if(cur){if(drag&&drag.brush)cur.pts.push(pt);else place(pt);return dirty()}
+  drag.f=p;
   if(drag.d.type==='atext'&&drag.d.ax!=null){drag.d.ax=Math.max(0,Math.min(1,p.x/Math.max(1,ts.width())));drag.d.ay=Math.max(0,Math.min(1,p.y/Math.max(1,mainEl.clientHeight-28)));return dirty()}
-  if(drag.i>=0){drag.d.pts[drag.i]=snapAng(drag.d,drag.i,pt);fixPos(drag.d);if(drag.d.type==='barpat'&&drag.i===1)drag.d.n=Math.max(1,Math.round(t2l(pt.t)-t2l(drag.d.pts[0].t)))}
+  if(drag.i>=0){const q=drag.touch?fromXY(Math.max(0,Math.min(ts.width()-1,drag.h.x+p.x-drag.s.x)),Math.max(0,Math.min(mainEl.clientHeight-30,drag.h.y+p.y-drag.s.y))):pt;if(!q)return;drag.d.pts[drag.i]=snapAng(drag.d,drag.i,q);fixPos(drag.d);if(drag.d.type==='barpat'&&drag.i===1)drag.d.n=Math.max(1,Math.round(t2l(q.t)-t2l(drag.d.pts[0].t)))}
   else{const dl=t2l(pt.t)-t2l(drag.start.t),dp=pt.p-drag.start.p;drag.d.pts=drag.orig.map(q=>({t:l2t(t2l(q.t)+dl),p:q.p+dp}))}
   dirty();
 }
@@ -1006,10 +1009,10 @@ function onUp(e){
   if(tapSel){const s=tapSel;tapSel=null;if(e&&e.changedTouches&&!(e.touches&&e.touches.length)&&Date.now()-s.t<500){sel=s.d;dirty()}}
   if(alDrag){const a=alDrag.a,mv=alDrag.moved,l=data.length?data[data.length-1].close:a.p;if(mv){a.dir=a.p>=l?'up':'down';delete a.dt;alSel=a}else alSel=alSel===a?null:a;alDrag=null;saveAL();dirty();return}
   if(pgest){const g=pgest;pgest=null;pcTouch=null;if(!g.moved&&placing())pcPlace();dirty()}
-  if(drag&&drag.brush&&cur&&cur.pts.length>1)commit(cur);else if(drag&&drag.d)save();drag=null}
+  if(drag&&drag.brush&&cur&&cur.pts.length>1)commit(cur);else if(drag&&drag.d)save();drag=null;dirty()}
 mainEl.addEventListener('mousedown',onDown,true);mainEl.addEventListener('touchstart',onDown,{capture:true,passive:false});
 window.addEventListener('mousemove',onMove);window.addEventListener('touchmove',onMove,{passive:false});
-window.addEventListener('mouseup',onUp);window.addEventListener('touchend',onUp);window.addEventListener('touchcancel',()=>{tapSel=null});
+window.addEventListener('mouseup',onUp);window.addEventListener('touchend',onUp);window.addEventListener('touchcancel',()=>{tapSel=null;if(drag&&drag.d){save();drag=null;dirty()}});
 // double-click / double-tap on the chart: open settings of the drawing under the pointer, otherwise toggle the immersive full-chart view
 let lastDbl=0;
 function chartDbl(e){

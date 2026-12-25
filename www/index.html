@@ -574,14 +574,21 @@ const PAT={
  ell5:{l:['0','1','2','3','4','5'],c:[],f:[]},ellc:{l:['0','A','B','C'],c:[],f:[]},ellt:{l:['0','A','B','C','D','E'],c:[],f:[]},
  elld:{l:['0','W','X','Y'],c:[],f:[]},ellx:{l:['0','W','X','Y','X','Z'],c:[],f:[]}};
 const ELL=new Set(['ell5','ellc','ellt','elld','ellx']),GEO=new Set(['xabcd','cypher','hs','abcd','tripat','threedrives']),CYC=new Set(['cyclic','timecyc','sine']);
-// Elliott degrees: [prefix, suffix, numbering (n = 1 2 3, R = I II III, r = i ii iii), bold]
-const DEGS={'Supermillennium':['[[',']]','R',1],'Millennium':['[',']','R',1],'Submillennium':['','','n',1],'Grand supercycle':['((','))','R',0],'Supercycle':['(',')','R',0],'Cycle':['','','R',0],
- 'Primary':['(',')','n',0],'Intermediate':['((','))','n',0],'Minor':['','','n',0],'Minute':['(',')','r',0],'Minuette':['[',']','r',0],'Subminuette':['','','r',0],'Micro':['((','))','r',0],'Submicro':['[',']','n',0],'Minuscule':['','','r',0]};
+// Elliott degrees: [enclosure ('o' circle, 'p' brackets, '' plain), numbering (n = 1 2 3 / A B C, R = I II III / a b c, r = i ii iii / a b c), size (3 large bold, 2 normal, 1 small, 0 tiny bold)]
+const DEGS={'Supermillennium':['o','n',3],'Millennium':['p','n',3],'Submillennium':['','n',3],'Grand supercycle':['o','R',2],'Supercycle':['p','R',2],'Cycle':['','R',2],
+ 'Primary':['o','n',2],'Intermediate':['p','n',2],'Minor':['','n',2],'Minute':['o','r',2],'Minuette':['p','r',1],'Subminuette':['','r',1],'Micro':['o','n',0],'Submicro':['p','n',0],'Minuscule':['','n',0]};
+const ELSZ=[[9,1],[12,0],[13,0],[17,1]];// [font px at fs=12, bold]
 const ROMN=['0','I','II','III','IV','V'];
 function elLab(d,s){const g=DEGS[d.deg||'Primary']||DEGS.Primary;let t=s;
-  if(/^[1-5]$/.test(s))t=g[2]==='R'?ROMN[+s]:g[2]==='r'?ROMN[+s].toLowerCase():s;
-  else if(/^[A-Z]$/.test(s)&&g[2]==='r')t=s.toLowerCase();
-  return g[0]+t+g[1]}
+  if(/^[1-5]$/.test(s))t=g[1]==='R'?ROMN[+s]:g[1]==='r'?ROMN[+s].toLowerCase():s;
+  else if(/^[A-Z]$/.test(s)&&g[1]!=='n')t=s.toLowerCase();
+  return g[0]==='p'?'('+t+')':t}
+// wave label above (up) or below a point; circled degrees get a ring around the text
+function elText(d,s,x,y,up){const g=DEGS[d.deg||'Primary']||DEGS.Primary,[px,b]=ELSZ[g[2]],f=px*(d.fs||12)/12,t=elLab(d,s);
+  cx.font=(b?'bold ':'')+f+'px Roboto,sans-serif';
+  const r=g[0]==='o'?Math.max(f*(g[2]===3?.74:.6),cx.measureText(t).width/2+2):0,h=r||f*.55,cy=y+(up?-1:1)*(7+h);
+  if(r){cx.lineWidth=1;cx.beginPath();cx.arc(x,cy,r,0,7);cx.stroke()}
+  lbl(t,x,cy+.5,'center','middle')}
 function drawPat(d,P,E){const o=PAT[d.type],n=P.length,ell=ELL.has(d.type),fs=d.fs||12,fw=(d.ital?'italic ':'')+(d.bold?'bold ':''),lc=d.lc||'#ffffff';
   if(!ell)o.f.forEach(t=>{E.path(t.map(i=>P[i]));E.shade(()=>cx.fill())});
   if(!(ell&&d.wave===false)){cx.beginPath();P.forEach((q,i)=>i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y));cx.stroke()}
@@ -590,10 +597,12 @@ function drawPat(d,P,E){const o=PAT[d.type],n=P.length,ell=ELL.has(d.type),fs=d.
   (o.ray||[]).forEach(([i,j])=>E.line(...extl(P[i],P[j],'right')));cx.setLineDash(sv);
   const isHi=i=>{const q=P[i],pv=P[i-1],nx=P[i+1];return(!pv||q.y<pv.y)&&(!nx||q.y<nx.y)};
   if(ell){
-    const g=DEGS[d.deg||'Primary']||DEGS.Primary;cx.save();cx.setLineDash([]);cx.lineWidth=1.5;cx.strokeStyle=d.color;
+    cx.save();cx.setLineDash([]);cx.lineWidth=1.5;cx.strokeStyle=d.color;
     P.forEach(q=>{cx.fillStyle=(S.cv&&S.cv.bg)||'#131722';cx.beginPath();cx.arc(q.x,q.y,5,0,7);cx.fill();cx.stroke()});
-    cx.fillStyle=d.color;cx.font=(g[3]?'bold ':'')+(fs+(g[3]?2:0))+'px sans-serif';
-    P.forEach((q,i)=>{const s=o.l[i];if(s)lbl(elLab(d,s),q.x,q.y+(isHi(i)?-12:22),'center')});cx.restore();
+    // line opacity must not fade the wave labels: draw them (and their rings) in the solid colour
+    cx.fillStyle=cx.strokeStyle=String(d.color).replace(/^(#[0-9a-f]{6})[0-9a-f]{2}$/i,'$1');
+    cx.globalAlpha=d.ta??1;// text opacity, separate from the line colour's
+    P.forEach((q,i)=>{const l=o.l[i];if(l)elText(d,l,q.x,q.y,isHi(i))});cx.restore();
   }else{
     cx.save();cx.setLineDash([]);
     P.forEach((q,i)=>{const s=o.l[i];if(!s)return;cx.font=fw+fs+'px sans-serif';const w=cx.measureText(s).width+10,h=fs+8;boxT(s,q.x-w/2,isHi(i)?q.y-10-h:q.y+10,d.color,lc,fs,fw)});
@@ -751,7 +760,7 @@ const dirty=()=>{dirtyF=true};
 const list=()=>DR[src+'|'+sym]||(DR[src+'|'+sym]=[]);
 const dec=v=>v.toFixed(precOf());
 // ---------- remembered default style: last-used settings per drawing tool ----------
-const DEFK=['color','color2','fc','w','dash','fa','bg','ext','tl','mode','lab','prices','rev','fs','lv','acct','risk','k','sz','rows','mir','flip','lot','riskU','lev','qtyp','stats','compact','always','plbl','lc','tc','bold','ital','wave','deg','vz','alock'];
+const DEFK=['color','color2','fc','w','dash','fa','bg','ext','tl','mode','lab','prices','rev','fs','lv','acct','risk','k','sz','rows','mir','flip','lot','riskU','lev','qtyp','stats','compact','always','plbl','lc','tc','bold','ital','wave','deg','ta','vz','alock'];
 const loadDefs=()=>{try{return JSON.parse(localStorage.getItem('fcdef1')||'{}')}catch(e){return{}}};
 const defKey=d=>d.tid||(TOOLS.find(x=>x[3]===d.type&&(d.type!=='pos'||(x[4]&&x[4].side===d.side)))||[])[0]||d.type;
 function rememberStyle(d){if(!d||!d.type)return;try{const A=loadDefs(),r={};DEFK.forEach(k=>{if(d[k]!==undefined)r[k]=JSON.parse(JSON.stringify(d[k]))});A[defKey(d)]=r;localStorage.setItem('fcdef1',JSON.stringify(A))}catch(e){}}
@@ -1133,7 +1142,7 @@ function openSettings(d){
     row('QTY precision',sel([['auto','Default'],[0,'0'],[1,'0.1'],[2,'0.01'],[3,'0.001'],[4,'0.0001']],()=>d.qtyp,v=>d.qtyp=v))}
   const TB=d.type==='pos'?[['Inputs',posInputs],['Style',style],['Visibility',vis]]:[['Style',style],['Coordinates',coords],['Visibility',vis]];
   // ---- drawing templates: unlimited, saved per drawing type ----
-  const TKEYS=['color','color2','fc','w','dash','fa','bg','ext','tl','mode','lab','prices','rev','fs','lv','acct','risk','lc','bold','ital','wave','deg','vz'];
+  const TKEYS=['color','color2','fc','w','dash','fa','bg','ext','tl','mode','lab','prices','rev','fs','lv','acct','risk','lc','bold','ital','wave','deg','ta','vz'];
   const allT=()=>{try{return JSON.parse(localStorage.getItem('fcdt1')||'{}')}catch(e){return{}}},putT=t=>{try{localStorage.setItem('fcdt1',JSON.stringify(t))}catch(e){}};
   const pick=o=>{const r={};TKEYS.forEach(k=>{if(o[k]!==undefined)r[k]=JSON.parse(JSON.stringify(o[k]))});return r};
   const applyT=p=>{Object.assign(d,JSON.parse(JSON.stringify(p)));dirty();show(curTab)};
@@ -1704,7 +1713,7 @@ function tplDelConfirm(name,onYes){const o=document.createElement('div');o.class
   o.querySelector('.tdd').onclick=()=>{c();onYes()};
   o.addEventListener('mousedown',e=>{if(e.target===o)c()});document.body.append(o)}
 function drawTplMenu(d,btn,after){const old=document.querySelector('.tplm');if(old){old.remove();return}
-  const KEYS=['lc','bold','ital','wave','deg','vz','color','color2','fc','w','dash','fa','bg','ext','tl','mode','lab','prices','rev','fs','lv','acct','risk','k','sz','mir','flip','lot','riskU','lev','qtyp','stats','compact','always','plbl','lc','tc'];
+  const KEYS=['lc','bold','ital','wave','deg','ta','vz','color','color2','fc','w','dash','fa','bg','ext','tl','mode','lab','prices','rev','fs','lv','acct','risk','k','sz','mir','flip','lot','riskU','lev','qtyp','stats','compact','always','plbl','lc','tc'];
   const allT=()=>{try{return JSON.parse(localStorage.getItem('fcdt1')||'{}')}catch(e){return{}}},putT=t=>{try{localStorage.setItem('fcdt1',JSON.stringify(t))}catch(e){}};
   const pick=o=>{const r={};KEYS.forEach(k=>{if(o[k]!==undefined)r[k]=JSON.parse(JSON.stringify(o[k]))});return r};
   const applyT=p=>{Object.assign(d,JSON.parse(JSON.stringify(p)));save();dirty();after&&after()};
@@ -1752,7 +1761,7 @@ function patCtl(d,kind,key,o={}){let el;
   if(kind==='sel'){el=document.createElement('select');o.opts.forEach(([v,t])=>el.add(new Option(t,v)));el.value=d[key]??o.def;el.oninput=()=>{d[key]=o.num?+el.value:el.value;dirty()}}
   else if(kind==='chk'){el=document.createElement('input');el.type='checkbox';el.checked=d[key]!==undefined?!!d[key]:!!o.def;el.oninput=()=>{d[key]=el.checked;dirty()}}
   else if(kind==='color'){el=cpBtn(key==='fc'?cpFill(d,key,o.def||d.color):cpEmb(d,key,o.def||'#ffffff'))}
-  else if(kind==='rng'){el=document.createElement('input');el.type='range';el.min=0;el.max=100;el.value=Math.round((d[key]??.15)*100);el.oninput=()=>{d[key]=el.value/100;dirty()}}
+  else if(kind==='rng'){el=document.createElement('input');el.type='range';el.min=0;el.max=100;el.value=Math.round((d[key]??o.def??.15)*100);el.oninput=()=>{d[key]=el.value/100;dirty()}}
   else if(kind==='tog'){el=document.createElement('button');el.type='button';el.className='tg'+(d[key]?' on':'');el.textContent=o.t;if(o.st)el.style.cssText=o.st;el.onclick=()=>{d[key]=!d[key];el.classList.toggle('on',!!d[key]);dirty()}}
   return el}
 function patStyle(d,fld,body,LS,FS){const t=d.type,W=[1,2,3,4,6].map(x=>[x,x+'px']);
@@ -1763,6 +1772,7 @@ function patStyle(d,fld,body,LS,FS){const t=d.type,W=[1,2,3,4,6].map(x=>[x,x+'px
     patRow(body,'Opacity',patCtl(d,'rng','fa'));return}
   if(ELL.has(t)){
     patRow(body,'Color',patCtl(d,'color','color'));
+    patRow(body,'Text opacity',patCtl(d,'rng','ta',{def:1}));
     patRow(body,'Wave',patCtl(d,'chk','wave',{def:true}),patCtl(d,'sel','w',{opts:W,num:1,def:2}),patCtl(d,'sel','dash',{opts:LS,num:1,def:0}));
     patRow(body,'Degree',patCtl(d,'sel','deg',{opts:Object.keys(DEGS).map(k=>[k,k]),def:'Primary'}));
     patRow(body,'Font size',patCtl(d,'sel','fs',{opts:FS,num:1,def:12}));return}
